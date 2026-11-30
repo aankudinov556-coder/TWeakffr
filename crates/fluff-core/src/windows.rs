@@ -403,15 +403,19 @@ mod tests {
     //! registry under a private HKCU test key.
     use super::*;
 
-    const TEST_KEY: &str = r"Software\FluffOSTunerTest";
-
-    fn cleanup() {
-        let _ = WindowsSystem::root(Hive::Hkcu).delete_subkey_all(TEST_KEY);
+    // Each test owns its key: tests run in parallel threads and must not
+    // delete each other's data.
+    fn cleanup(key: &str) {
+        let root = WindowsSystem::root(Hive::Hkcu);
+        let _ = root.delete_subkey_all(key);
+        // the shared parent goes away once the last test is done (fails while not empty)
+        let _ = root.delete_subkey(r"Software\FluffOSTunerTest");
     }
 
     #[test]
     fn registry_roundtrip_all_types() {
-        cleanup();
+        const TEST_KEY: &str = r"Software\FluffOSTunerTest\Types";
+        cleanup(TEST_KEY);
         let mut sys = WindowsSystem::new();
         let key = format!(r"{TEST_KEY}\A\B");
         let values = [
@@ -439,15 +443,16 @@ mod tests {
         assert!(sys.reg_delete_key_if_empty(Hive::Hkcu, &key).unwrap());
         assert!(!sys.reg_key_exists(Hive::Hkcu, &key).unwrap());
         assert_eq!(sys.reg_read(Hive::Hkcu, &key, "dw").unwrap(), None);
-        cleanup();
+        cleanup(TEST_KEY);
     }
 
     #[test]
     fn engine_roundtrip_on_real_registry() {
+        const TEST_KEY: &str = r"Software\FluffOSTunerTest\Engine";
         use crate::backup::BackupStore;
         use crate::engine::Engine;
         use crate::model::{Action, Category, Restart, Risk, Tweak, TweakStatus};
-        cleanup();
+        cleanup(TEST_KEY);
         let tweak = Tweak {
             id: "test.real".into(),
             category: Category::Interface,
@@ -492,7 +497,7 @@ mod tests {
             engine.sys.reg_read(Hive::Hkcu, TEST_KEY, "Existing").unwrap(),
             Some(RegValue::Sz("400".into()))
         );
-        cleanup();
+        cleanup(TEST_KEY);
     }
 
     #[test]
