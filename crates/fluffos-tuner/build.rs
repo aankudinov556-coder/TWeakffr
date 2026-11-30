@@ -11,7 +11,7 @@ const MANIFEST: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
     <security>
       <requestedPrivileges>
-        <requestedExecutionLevel level="requireAdministrator" uiAccess="false"/>
+        <requestedExecutionLevel level="{LEVEL}" uiAccess="false"/>
       </requestedPrivileges>
     </security>
   </trustInfo>
@@ -66,6 +66,14 @@ fn main() {
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
         let icon = assets.join("app.ico");
         println!("cargo:rerun-if-changed={}", icon.display());
+        // release builds ask for admin rights (UAC); debug builds run as the
+        // current user so `cargo run -- --demo` works from any terminal
+        let level = if std::env::var("PROFILE").as_deref() == Ok("release") {
+            "requireAdministrator"
+        } else {
+            "asInvoker"
+        };
+        let manifest = MANIFEST.replace("{LEVEL}", level);
         let mut res = winresource::WindowsResource::new();
         if std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("gnu") {
             // cross-compiling from Linux with mingw-w64
@@ -80,7 +88,7 @@ fn main() {
             .set("FileDescription", "FluffOS Tuner — Windows 11 tweaker")
             .set("CompanyName", "FluffOS")
             .set("LegalCopyright", "MIT License")
-            .set_manifest(MANIFEST);
+            .set_manifest(&manifest);
         if let Err(e) = res.compile() {
             println!("cargo:warning=could not embed Windows resources: {e}");
         }

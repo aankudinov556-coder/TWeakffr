@@ -130,7 +130,7 @@ fn to_win(v: &RegValue) -> winreg::RegValue<'static> {
 }
 
 fn from_win(v: &winreg::RegValue) -> Option<RegValue> {
-    let units = |b: &[u8]| -> Vec<u16> { b.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect() };
+    let units = |b: &[u8]| -> Vec<u16> { b.as_chunks::<2>().0.iter().map(|&c| u16::from_le_bytes(c)).collect() };
     let string = |b: &[u8]| {
         let u = units(b);
         let end = u.iter().position(|&c| c == 0).unwrap_or(u.len());

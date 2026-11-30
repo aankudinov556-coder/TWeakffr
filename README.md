@@ -69,7 +69,7 @@ python3 tools/gen_icons.py --icon-from путь/к/голове.png
 
 ## Сборка
 
-Нужен Rust 1.85+ (edition 2024).
+Нужен Rust 1.88+ (edition 2024).
 
 ```bash
 cargo build --release
