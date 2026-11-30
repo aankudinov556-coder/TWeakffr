@@ -32,8 +32,20 @@ pub(super) fn tweaks() -> Vec<Tweak> {
             )
             .done(),
         tw(X, "smartscreen_off", Risk::Dangerous)
-            .dw(LM, r"SOFTWARE\Policies\Microsoft\Windows\System", "EnableSmartScreen", 0, None)
-            .dw(CU, r"Software\Microsoft\Windows\CurrentVersion\AppHost", "EnableWebContentEvaluation", 0, None)
+            .dw(
+                LM,
+                r"SOFTWARE\Policies\Microsoft\Windows\System",
+                "EnableSmartScreen",
+                0,
+                None,
+            )
+            .dw(
+                CU,
+                r"Software\Microsoft\Windows\CurrentVersion\AppHost",
+                "EnableWebContentEvaluation",
+                0,
+                None,
+            )
             .done(),
         tw(X, "uac_silent", Risk::Dangerous)
             .dw(LM, uac, "ConsentPromptBehaviorAdmin", 0, Some(5))

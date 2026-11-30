@@ -11,23 +11,53 @@ pub(super) fn tweaks() -> Vec<Tweak> {
             .done(),
         tw(P, "startup_delay", Risk::Safe)
             .rec()
-            .dw(CU, r"Software\Microsoft\Windows\CurrentVersion\Explorer\Serialize", "StartupDelayInMSec", 0, None)
-            .dw(CU, r"Software\Microsoft\Windows\CurrentVersion\Explorer\Serialize", "WaitForIdleState", 0, None)
+            .dw(
+                CU,
+                r"Software\Microsoft\Windows\CurrentVersion\Explorer\Serialize",
+                "StartupDelayInMSec",
+                0,
+                None,
+            )
+            .dw(
+                CU,
+                r"Software\Microsoft\Windows\CurrentVersion\Explorer\Serialize",
+                "WaitForIdleState",
+                0,
+                None,
+            )
             .done(),
         tw(P, "priority_separation", Risk::Safe)
             .rec()
-            .dw(LM, r"SYSTEM\CurrentControlSet\Control\PriorityControl", "Win32PrioritySeparation", 0x26, Some(2))
+            .dw(
+                LM,
+                r"SYSTEM\CurrentControlSet\Control\PriorityControl",
+                "Win32PrioritySeparation",
+                0x26,
+                Some(2),
+            )
             .done(),
         tw(P, "reduce_animations", Risk::Safe)
             .sz(CU, r"Control Panel\Desktop\WindowMetrics", "MinAnimate", "0", Some("1"))
             .dw(CU, ADVANCED, "TaskbarAnimations", 0, None)
             .dw(CU, r"Software\Microsoft\Windows\DWM", "EnableAeroPeek", 0, Some(1))
-            .dw(CU, r"Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects", "VisualFXSetting", 3, None)
+            .dw(
+                CU,
+                r"Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects",
+                "VisualFXSetting",
+                3,
+                None,
+            )
             .explorer()
             .done(),
         tw(P, "fast_startup_off", Risk::Safe)
             .rec()
-            .dw(LM, r"SYSTEM\CurrentControlSet\Control\Session Manager\Power", "HiberbootEnabled", 0, Some(1))
+            .dw(
+                LM,
+                r"SYSTEM\CurrentControlSet\Control\Session Manager\Power",
+                "HiberbootEnabled",
+                0,
+                Some(1),
+            )
             .done(),
         tw(P, "hibernation_off", Risk::Moderate)
             .shell(
@@ -73,11 +103,23 @@ pub(super) fn tweaks() -> Vec<Tweak> {
             .svc("WSearch", StartType::Disabled, StartType::Automatic)
             .done(),
         tw(P, "background_apps_off", Risk::Moderate)
-            .dw(LM, r"SOFTWARE\Policies\Microsoft\Windows\AppPrivacy", "LetAppsRunInBackground", 2, None)
+            .dw(
+                LM,
+                r"SOFTWARE\Policies\Microsoft\Windows\AppPrivacy",
+                "LetAppsRunInBackground",
+                2,
+                None,
+            )
             .done(),
         tw(P, "fast_shutdown", Risk::Safe)
             .rec()
-            .sz(LM, r"SYSTEM\CurrentControlSet\Control", "WaitToKillServiceTimeout", "2000", Some("5000"))
+            .sz(
+                LM,
+                r"SYSTEM\CurrentControlSet\Control",
+                "WaitToKillServiceTimeout",
+                "2000",
+                Some("5000"),
+            )
             .done(),
         tw(P, "auto_end_tasks", Risk::Moderate)
             .sz(CU, r"Control Panel\Desktop", "AutoEndTasks", "1", None)

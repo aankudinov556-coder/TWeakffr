@@ -35,13 +35,22 @@ fn diff(a: &crate::mock::MockState, b: &crate::mock::MockState) -> String {
         out.push(format!("tasks {:?} != {:?}", a.tasks, b.tasks));
     }
     if a.active_scheme != b.active_scheme || a.schemes != b.schemes {
-        out.push(format!("power {} / {:?} != {} / {:?}", a.active_scheme, a.schemes.keys(), b.active_scheme, b.schemes.keys()));
+        out.push(format!(
+            "power {} / {:?} != {} / {:?}",
+            a.active_scheme,
+            a.schemes.keys(),
+            b.active_scheme,
+            b.schemes.keys()
+        ));
     }
     if a.appx != b.appx {
         out.push(format!("appx {:?} != {:?}", a.appx, b.appx));
     }
     if a.paths != b.paths || a.flags != b.flags {
-        out.push(format!("paths/flags {:?} {:?} != {:?} {:?}", a.paths, a.flags, b.paths, b.flags));
+        out.push(format!(
+            "paths/flags {:?} {:?} != {:?} {:?}",
+            a.paths, a.flags, b.paths, b.flags
+        ));
     }
     out.join("\n")
 }
@@ -67,7 +76,8 @@ fn catalog_is_large_and_ids_are_unique_and_well_formed() {
             t.id
         );
         assert!(
-            t.id.chars().all(|ch| ch.is_ascii_lowercase() || ch.is_ascii_digit() || ch == '_' || ch == '.'),
+            t.id.chars()
+                .all(|ch| ch.is_ascii_lowercase() || ch.is_ascii_digit() || ch == '_' || ch == '.'),
             "bad id {}",
             t.id
         );
@@ -211,7 +221,12 @@ fn every_tweak_applies_and_reverts_exactly() {
             e.revert(t).unwrap_or_else(|err| panic!("{} revert: {err}", t.id));
             assert_eq!(e.status(t), TweakStatus::NotApplied, "{} after revert", t.id);
             let after = state(&e);
-            assert!(after == before, "{}: revert did not restore the machine:\n{}", t.id, diff(&after, &before));
+            assert!(
+                after == before,
+                "{}: revert did not restore the machine:\n{}",
+                t.id,
+                diff(&after, &before)
+            );
             assert!(!e.has_backup(&t.id));
         } else {
             let err = e.revert(t).unwrap_err();
@@ -272,7 +287,11 @@ fn fail_pattern(a: &Action) -> String {
 #[test]
 fn failed_apply_rolls_back_everything() {
     // irreversible actions (app removal) cannot be rolled back by nature
-    for t in catalog().tweaks.iter().filter(|t| t.actions.len() >= 2 && t.reversible()) {
+    for t in catalog()
+        .tweaks
+        .iter()
+        .filter(|t| t.actions.len() >= 2 && t.reversible())
+    {
         let mut m = fresh();
         m.fail_writes_containing = Some(fail_pattern(t.actions.last().unwrap()));
         let mut e = engine(m);
@@ -280,7 +299,12 @@ fn failed_apply_rolls_back_everything() {
         let err = e.apply(t).expect_err(&t.id);
         assert!(matches!(err, EngineError::Failed { .. }), "{}: {err}", t.id);
         let after = state(&e);
-        assert!(after == before, "{}: failed apply left changes behind:\n{}", t.id, diff(&after, &before));
+        assert!(
+            after == before,
+            "{}: failed apply left changes behind:\n{}",
+            t.id,
+            diff(&after, &before)
+        );
         assert!(!e.has_backup(&t.id));
     }
 }
@@ -295,7 +319,9 @@ fn reapply_keeps_original_backup() {
     assert_eq!(e.backups.get(&t.id).unwrap(), &first);
     e.revert(t).unwrap();
     assert_eq!(
-        e.sys.reg_read(Hive::Hkcu, r"Control Panel\Desktop", "MenuShowDelay").unwrap(),
+        e.sys
+            .reg_read(Hive::Hkcu, r"Control Panel\Desktop", "MenuShowDelay")
+            .unwrap(),
         Some(RegValue::Sz("400".into()))
     );
 }
@@ -332,7 +358,11 @@ fn classic_context_menu_cleans_created_keys() {
     let mut e = engine(fresh());
     let clsid = r"Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}";
     e.apply(t).unwrap();
-    assert!(e.sys.reg_key_exists(Hive::Hkcu, &format!(r"{clsid}\InprocServer32")).unwrap());
+    assert!(
+        e.sys
+            .reg_key_exists(Hive::Hkcu, &format!(r"{clsid}\InprocServer32"))
+            .unwrap()
+    );
     e.revert(t).unwrap();
     assert!(!e.sys.reg_key_exists(Hive::Hkcu, clsid).unwrap());
 }
@@ -378,7 +408,12 @@ fn partial_status() {
     let t = catalog().get("gaming.mouse_accel_off").unwrap();
     let mut e = engine(fresh());
     e.sys
-        .reg_write(Hive::Hkcu, r"Control Panel\Mouse", "MouseSpeed", &RegValue::Sz("0".into()))
+        .reg_write(
+            Hive::Hkcu,
+            r"Control Panel\Mouse",
+            "MouseSpeed",
+            &RegValue::Sz("0".into()),
+        )
         .unwrap();
     assert_eq!(e.status(t), TweakStatus::Partial);
 }

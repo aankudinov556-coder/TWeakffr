@@ -77,10 +77,7 @@ fn format_version() -> u32 {
 #[derive(Debug, thiserror::Error)]
 pub enum StoreError {
     #[error("I/O error on {path}: {source}")]
-    Io {
-        path: String,
-        source: std::io::Error,
-    },
+    Io { path: String, source: std::io::Error },
     #[error("serialization error: {0}")]
     Json(#[from] serde_json::Error),
 }

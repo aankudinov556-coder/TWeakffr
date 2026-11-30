@@ -123,10 +123,7 @@ pub fn power_query_values(output: &str) -> Option<(u32, u32)> {
     let mut nums = Vec::new();
     for line in output.lines() {
         if let Some(i) = line.rfind("0x") {
-            let hex: String = line[i + 2..]
-                .chars()
-                .take_while(|c| c.is_ascii_hexdigit())
-                .collect();
+            let hex: String = line[i + 2..].chars().take_while(|c| c.is_ascii_hexdigit()).collect();
             if let Ok(v) = u32::from_str_radix(&hex, 16) {
                 nums.push(v);
             }
@@ -196,10 +193,7 @@ GUID схемы питания: 381b4222-f694-41f0-9685-ff5bb260df2e  (Сбал�
     #[test]
     fn guid_detection() {
         let out = "Power Scheme GUID: 381B4222-F694-41F0-9685-FF5BB260DF2E  (Balanced)";
-        assert_eq!(
-            find_guid(out).as_deref(),
-            Some("381b4222-f694-41f0-9685-ff5bb260df2e")
-        );
+        assert_eq!(find_guid(out).as_deref(), Some("381b4222-f694-41f0-9685-ff5bb260df2e"));
         assert_eq!(find_guid("no guid here"), None);
         assert_eq!(find_guid("1381b4222-f694-41f0-9685-ff5bb260df2e"), None);
         let list = "Existing Power Schemes (* Active)\n-----\n\
@@ -214,7 +208,10 @@ GUID схемы питания: 381b4222-f694-41f0-9685-ff5bb260df2e  (Сбал�
 <Task version="1.2"><Triggers><LogonTrigger><Enabled>false</Enabled></LogonTrigger></Triggers>
 <Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy><IdleSettings><StopOnIdleEnd>true</StopOnIdleEnd></IdleSettings><Enabled>true</Enabled></Settings></Task>"#;
         assert!(task_xml_enabled(enabled));
-        let disabled = enabled.replace("<Enabled>true</Enabled></Settings>", "<Enabled>false</Enabled></Settings>");
+        let disabled = enabled.replace(
+            "<Enabled>true</Enabled></Settings>",
+            "<Enabled>false</Enabled></Settings>",
+        );
         assert!(!task_xml_enabled(&disabled));
         let missing = "<Task><Settings><Hidden>true</Hidden></Settings></Task>";
         assert!(task_xml_enabled(missing));

@@ -79,7 +79,11 @@ fn apply_ids(ctx: &mut Ctx, ids: &[String], allow_dangerous: bool, dry_run: bool
     if !dry_run {
         println!("{applied} applied, {failed} failed");
     }
-    if failed > 0 { Err(format!("{failed} tweak(s) failed")) } else { Ok(()) }
+    if failed > 0 {
+        Err(format!("{failed} tweak(s) failed"))
+    } else {
+        Ok(())
+    }
 }
 
 fn run(args: Vec<String>) -> Result<(), String> {
@@ -107,11 +111,7 @@ fn run(args: Vec<String>) -> Result<(), String> {
     let paths = AppPaths::detect();
     let backups = BackupStore::load(paths.backups()).map_err(|e| e.to_string())?;
     let engine = Engine::new(platform_system(demo), backups);
-    let mut ctx = Ctx {
-        engine,
-        lang,
-        paths,
-    };
+    let mut ctx = Ctx { engine, lang, paths };
     let flag = |name: &str| rest.iter().any(|a| a == name);
     let positional: Vec<String> = rest.iter().filter(|a| !a.starts_with("--")).cloned().collect();
     let Some(cmd) = positional.first().cloned() else {
@@ -148,7 +148,12 @@ fn run(args: Vec<String>) -> Result<(), String> {
             println!("  {}", tr(lang, &t.desc_key()));
             println!("  status: {}", status_text(lang, &ctx.engine.status(t)));
             println!("  risk:   {}", tr(lang, &format!("risk.{}", t.risk.key())));
-            println!("  restart: {:?}, admin: {}, reversible: {}", t.restart, t.needs_admin(), t.reversible());
+            println!(
+                "  restart: {:?}, admin: {}, reversible: {}",
+                t.restart,
+                t.needs_admin(),
+                t.reversible()
+            );
             println!("  backup: {}", ctx.engine.has_backup(&t.id));
             for a in &t.actions {
                 println!("  - {}", a.describe());
@@ -178,7 +183,11 @@ fn run(args: Vec<String>) -> Result<(), String> {
                     }
                 }
             }
-            if failed > 0 { Err(format!("{failed} tweak(s) failed")) } else { Ok(()) }
+            if failed > 0 {
+                Err(format!("{failed} tweak(s) failed"))
+            } else {
+                Ok(())
+            }
         }
         "profiles" => {
             for p in ProfileId::ALL {
@@ -224,14 +233,52 @@ fn run(args: Vec<String>) -> Result<(), String> {
                 if scan_only || fluff_core::is_simulated(demo) {
                     let r = cleaner::scan(&roots, t.pattern);
                     total += r.bytes;
-                    println!("{:<44} {:>10}", tr(lang, &format!("clean.{}.name", t.id)), cleaner::format_bytes(r.bytes));
+                    println!(
+                        "{:<44} {:>10}",
+                        tr(lang, &format!("clean.{}.name", t.id)),
+                        cleaner::format_bytes(r.bytes)
+                    );
                 } else {
                     let r = cleaner::clean(&roots, t.pattern);
                     total += r.freed;
-                    println!("{:<44} {:>10}", tr(lang, &format!("clean.{}.name", t.id)), cleaner::format_bytes(r.freed));
+                    println!(
+                        "{:<44} {:>10}",
+                        tr(lang, &format!("clean.{}.name", t.id)),
+                        cleaner::format_bytes(r.freed)
+                    );
                 }
             }
             println!("total: {}", cleaner::format_bytes(total));
+            Ok(())
+        }
+        "docs" => {
+            println!("# {}\n", tr(lang, "app.name"));
+            for cat in Category::ALL {
+                println!("## {}\n", tr(lang, &format!("cat.{}.name", cat.key())));
+                println!("{}\n", tr(lang, &format!("cat.{}.desc", cat.key())));
+                println!(
+                    "| ID | {} | Risk | Restart | Changes |",
+                    if lang == Lang::Ru { "Твик" } else { "Tweak" }
+                );
+                println!("|---|---|---|---|---|");
+                for t in catalog().by_category(cat) {
+                    let changes: Vec<String> = t
+                        .actions
+                        .iter()
+                        .map(|a| format!("`{}`", a.describe().replace('|', "\\|")))
+                        .collect();
+                    println!(
+                        "| `{}` | **{}**<br>{} | {} | {:?} | {} |",
+                        t.id,
+                        tr(lang, &t.name_key()),
+                        tr(lang, &t.desc_key()),
+                        tr(lang, &format!("risk.{}", t.risk.key())),
+                        t.restart,
+                        changes.join("<br>")
+                    );
+                }
+                println!();
+            }
             Ok(())
         }
         "info" => {

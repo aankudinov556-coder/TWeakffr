@@ -250,11 +250,7 @@ pub enum Action {
         default: StartType,
     },
     /// Enable/disable a scheduled task (full task path, e.g. `\Microsoft\...`).
-    Task {
-        path: String,
-        enabled: bool,
-        default: bool,
-    },
+    Task { path: String, enabled: bool, default: bool },
     /// Set a power setting index on the active scheme.
     PowerSetting {
         subgroup: String,
@@ -292,24 +288,15 @@ impl Action {
     pub fn describe(&self) -> String {
         match self {
             Action::Reg {
-                hive,
-                key,
-                name,
-                value,
-                ..
+                hive, key, name, value, ..
             } => format!("{hive}\\{key} → {} = {value}", display_name(name)),
             Action::RegEachSubkey {
-                hive,
-                key,
-                name,
-                value,
-                ..
+                hive, key, name, value, ..
             } => format!("{hive}\\{key}\\* → {} = {value}", display_name(name)),
             Action::Service { name, start, .. } => format!("service {name} → {start:?}"),
-            Action::Task { path, enabled, .. } => format!(
-                "task {path} → {}",
-                if *enabled { "enabled" } else { "disabled" }
-            ),
+            Action::Task { path, enabled, .. } => {
+                format!("task {path} → {}", if *enabled { "enabled" } else { "disabled" })
+            }
             Action::PowerSetting {
                 subgroup,
                 setting,
@@ -321,11 +308,7 @@ impl Action {
                 None => format!("powercfg {subgroup} {setting} → AC {ac}"),
             },
             Action::PowerPlan(p) => format!("power plan \"{}\" ({})", p.name, p.guid),
-            Action::Shell { apply, .. } => apply
-                .iter()
-                .map(|c| c.to_string())
-                .collect::<Vec<_>>()
-                .join(" && "),
+            Action::Shell { apply, .. } => apply.iter().map(|c| c.to_string()).collect::<Vec<_>>().join(" && "),
             Action::AppxRemove { package } => format!("Remove-AppxPackage {package}"),
         }
     }

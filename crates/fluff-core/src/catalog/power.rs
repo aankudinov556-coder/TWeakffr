@@ -22,7 +22,13 @@ pub(super) fn tweaks() -> Vec<Tweak> {
             })
             .done(),
         tw(W, "throttling_off", Risk::Moderate)
-            .dw(LM, r"SYSTEM\CurrentControlSet\Control\Power\PowerThrottling", "PowerThrottlingOff", 1, None)
+            .dw(
+                LM,
+                r"SYSTEM\CurrentControlSet\Control\Power\PowerThrottling",
+                "PowerThrottlingOff",
+                1,
+                None,
+            )
             .reboot()
             .done(),
         tw(W, "usb_suspend_off", Risk::Safe)
@@ -36,7 +42,13 @@ pub(super) fn tweaks() -> Vec<Tweak> {
             .power(SUB_PROCESSOR, "893dee8e-2bef-41e0-89c6-b55d0929964c", 100, None, (5, 5))
             .done(),
         tw(W, "core_parking_off", Risk::Moderate)
-            .power(SUB_PROCESSOR, "0cc5b647-c1df-4637-891a-dec35c318583", 100, None, (10, 10))
+            .power(
+                SUB_PROCESSOR,
+                "0cc5b647-c1df-4637-891a-dec35c318583",
+                100,
+                None,
+                (10, 10),
+            )
             .done(),
         tw(W, "disk_never_sleep", Risk::Safe)
             .rec()

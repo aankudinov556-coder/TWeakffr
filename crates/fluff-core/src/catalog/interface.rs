@@ -38,7 +38,13 @@ pub(super) fn tweaks() -> Vec<Tweak> {
             .dw(CU, ADVANCED, "ShowTaskViewButton", 0, None)
             .done(),
         tw(I, "search_icon_only", Risk::Safe)
-            .dw(CU, r"Software\Microsoft\Windows\CurrentVersion\Search", "SearchboxTaskbarMode", 1, None)
+            .dw(
+                CU,
+                r"Software\Microsoft\Windows\CurrentVersion\Search",
+                "SearchboxTaskbarMode",
+                1,
+                None,
+            )
             .done(),
         tw(I, "start_recommendations_off", Risk::Safe)
             .rec()
@@ -60,10 +66,22 @@ pub(super) fn tweaks() -> Vec<Tweak> {
         tw(I, "end_task", Risk::Safe)
             .rec()
             .min_build(WIN11_23H2)
-            .dw(CU, &format!(r"{ADVANCED}\TaskbarDeveloperSettings"), "TaskbarEndTask", 1, None)
+            .dw(
+                CU,
+                &format!(r"{ADVANCED}\TaskbarDeveloperSettings"),
+                "TaskbarEndTask",
+                1,
+                None,
+            )
             .done(),
         tw(I, "verbose_status", Risk::Safe)
-            .dw(LM, r"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", "VerboseStatus", 1, None)
+            .dw(
+                LM,
+                r"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System",
+                "VerboseStatus",
+                1,
+                None,
+            )
             .done(),
         tw(I, "lockscreen_tips_off", Risk::Safe)
             .rec()
@@ -80,7 +98,13 @@ pub(super) fn tweaks() -> Vec<Tweak> {
             .explorer()
             .done(),
         tw(I, "no_shortcut_suffix", Risk::Safe)
-            .sz(CU, r"Software\Microsoft\Windows\CurrentVersion\Explorer\NamingTemplates", "ShortcutNameTemplate", "%s.lnk", None)
+            .sz(
+                CU,
+                r"Software\Microsoft\Windows\CurrentVersion\Explorer\NamingTemplates",
+                "ShortcutNameTemplate",
+                "%s.lnk",
+                None,
+            )
             .done(),
     ]
 }

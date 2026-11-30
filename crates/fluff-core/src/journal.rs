@@ -79,14 +79,10 @@ impl Journal {
             if let Some(dir) = path.parent() {
                 let _ = std::fs::create_dir_all(dir);
             }
-            if let Ok(mut f) = std::fs::OpenOptions::new()
-                .create(true)
-                .append(true)
-                .open(path)
+            if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(path)
+                && let Ok(line) = serde_json::to_string(&entry)
             {
-                if let Ok(line) = serde_json::to_string(&entry) {
-                    let _ = writeln!(f, "{line}");
-                }
+                let _ = writeln!(f, "{line}");
             }
         }
         self.entries.push(entry);

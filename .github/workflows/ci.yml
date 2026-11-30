@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  windows:
+    name: Windows — tests on a real system + release build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - name: rustfmt
+        run: cargo fmt --all -- --check
+      - name: clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Unit, property, CLI and UI tests
+        run: cargo test --workspace
+      - name: Real-system tests (disposable runner only!)
+        env:
+          FLUFF_REAL_SYSTEM: "1"
+        run: cargo test -p fluff-core --test real_windows -- --nocapture --test-threads=1
+      - name: Build release
+        run: cargo build --release --workspace
+      - name: Smoke test fluffctl on real Windows
+        shell: pwsh
+        run: |
+          $ctl = "target/release/fluffctl.exe"
+          & $ctl info
+          & $ctl list privacy
+          & $ctl profile recommended --dry-run
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fluffos-tuner-windows-x64
+          path: |
+            target/release/fluffos-tuner.exe
+            target/release/fluffctl.exe
+
+  linux:
+    name: Linux — tests + screenshots (simulated Windows)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: System packages (software Vulkan for headless rendering)
+        run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers libxkbcommon-dev
+      - name: clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Tests
+        run: cargo test --workspace
+      - name: Render screenshots
+        env:
+          FLUFF_SCREENSHOTS: ${{ github.workspace }}/screenshots
+          WGPU_BACKEND: vulkan
+        run: cargo test -p fluffos-tuner --test screenshots -- --nocapture
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshots

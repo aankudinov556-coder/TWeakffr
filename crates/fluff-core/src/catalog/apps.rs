@@ -45,11 +45,7 @@ const ONEDRIVE_SETUP: &str = "$p = \"$env:SystemRoot\\System32\\OneDriveSetup.ex
 pub(super) fn tweaks() -> Vec<Tweak> {
     let mut out: Vec<Tweak> = APPS
         .iter()
-        .map(|(id, risk, pkgs)| {
-            pkgs.iter()
-                .fold(tw(A, id, *risk), |b, p| b.appx(p))
-                .done()
-        })
+        .map(|(id, risk, pkgs)| pkgs.iter().fold(tw(A, id, *risk), |b, p| b.appx(p)).done())
         .collect();
     out.push(
         tw(A, "onedrive", Risk::Moderate)
@@ -58,9 +54,7 @@ pub(super) fn tweaks() -> Vec<Tweak> {
                     "Stop-Process -Name OneDrive -Force -ErrorAction SilentlyContinue; {ONEDRIVE_SETUP}; \
                      Start-Process $p -ArgumentList '/uninstall' -Wait"
                 ))],
-                vec![Cmd::powershell(&format!(
-                    "{ONEDRIVE_SETUP}; Start-Process $p -Wait"
-                ))],
+                vec![Cmd::powershell(&format!("{ONEDRIVE_SETUP}; Start-Process $p -Wait"))],
                 Probe::PathAbsent(r"%LOCALAPPDATA%\Microsoft\OneDrive\OneDrive.exe".into()),
             )
             .done(),

@@ -16,17 +16,35 @@ pub(super) fn tweaks() -> Vec<Tweak> {
             .done(),
         tw(N, "delivery_p2p_off", Risk::Safe)
             .rec()
-            .dw(LM, r"SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization", "DODownloadMode", 0, None)
+            .dw(
+                LM,
+                r"SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization",
+                "DODownloadMode",
+                0,
+                None,
+            )
             .done(),
         tw(N, "ndu_off", Risk::Moderate)
             .svc("Ndu", StartType::Disabled, StartType::Automatic)
             .reboot()
             .done(),
         tw(N, "llmnr_off", Risk::Safe)
-            .dw(LM, r"SOFTWARE\Policies\Microsoft\Windows NT\DNSClient", "EnableMulticast", 0, None)
+            .dw(
+                LM,
+                r"SOFTWARE\Policies\Microsoft\Windows NT\DNSClient",
+                "EnableMulticast",
+                0,
+                None,
+            )
             .done(),
         tw(N, "auto_doh", Risk::Safe)
-            .dw(LM, r"SYSTEM\CurrentControlSet\Services\Dnscache\Parameters", "EnableAutoDoh", 2, None)
+            .dw(
+                LM,
+                r"SYSTEM\CurrentControlSet\Services\Dnscache\Parameters",
+                "EnableAutoDoh",
+                2,
+                None,
+            )
             .reboot()
             .done(),
     ]

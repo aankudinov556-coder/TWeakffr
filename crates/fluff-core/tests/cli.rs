@@ -57,10 +57,7 @@ fn apply_writes_backup_and_refuses_dangerous() {
     let (ok, _, err) = fluffctl(dir.path(), &["--demo", "apply", "security.vbs_off"]);
     assert!(!ok);
     assert!(err.contains("--yes-dangerous"));
-    let (ok, out, _) = fluffctl(
-        dir.path(),
-        &["--demo", "apply", "security.vbs_off", "--yes-dangerous"],
-    );
+    let (ok, out, _) = fluffctl(dir.path(), &["--demo", "apply", "security.vbs_off", "--yes-dangerous"]);
     assert!(ok, "{out}");
 }
 

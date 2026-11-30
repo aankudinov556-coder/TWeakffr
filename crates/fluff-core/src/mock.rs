@@ -16,6 +16,9 @@ pub struct MockKey {
     pub values: BTreeMap<String, (String, RegValue)>,
 }
 
+/// (subgroup, setting) -> (ac, dc) of one power scheme.
+pub type SchemeSettings = BTreeMap<(String, String), (u32, u32)>;
+
 /// Observable machine state. Two states compare equal when the machine
 /// looks identical to Windows (used by round-trip tests).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -26,7 +29,7 @@ pub struct MockState {
     pub tasks: BTreeMap<String, bool>,
     pub active_scheme: String,
     /// scheme guid -> (subgroup, setting) -> (ac, dc)
-    pub schemes: BTreeMap<String, BTreeMap<(String, String), (u32, u32)>>,
+    pub schemes: BTreeMap<String, SchemeSettings>,
     pub scheme_names: BTreeMap<String, String>,
     pub appx: BTreeSet<String>,
     /// lowercase paths that exist
@@ -232,8 +235,7 @@ impl MockSystem {
                 } => {
                     if let Some(d) = default {
                         for sub in self.reg_subkeys(*hive, key).unwrap_or_default() {
-                            self.state
-                                .reg_set(*hive, &format!(r"{key}\{sub}"), name, d.clone());
+                            self.state.reg_set(*hive, &format!(r"{key}\{sub}"), name, d.clone());
                         }
                     }
                 }
@@ -259,11 +261,7 @@ impl MockSystem {
                 Action::AppxRemove { package } => {
                     self.state.appx.insert(package.to_ascii_lowercase());
                 }
-                Action::Shell {
-                    apply,
-                    revert,
-                    probe,
-                } => self.simulate_shell(&tweak.id, apply, revert, probe),
+                Action::Shell { apply, revert, probe } => self.simulate_shell(&tweak.id, apply, revert, probe),
             }
         }
     }
@@ -273,12 +271,7 @@ impl MockSystem {
     pub fn simulate_shell(&mut self, id: &str, apply: &[Cmd], revert: &[Cmd], probe: &Probe) {
         let flag = format!("shell:{id}");
         match probe {
-            Probe::RegEquals {
-                hive,
-                key,
-                name,
-                value,
-            } => {
+            Probe::RegEquals { hive, key, name, value } => {
                 let original = self.state.reg_get(*hive, key, name).cloned();
                 let (h, k, n, v) = (*hive, key.clone(), name.clone(), value.clone());
                 if let Some(first) = apply.first() {
@@ -360,27 +353,19 @@ impl MockSystem {
         }
     }
 
-    pub fn on_exec(
-        &mut self,
-        cmd: &Cmd,
-        f: impl Fn(&mut MockState) -> CmdOutput + Send + Sync + 'static,
-    ) {
+    pub fn on_exec(&mut self, cmd: &Cmd, f: impl Fn(&mut MockState) -> CmdOutput + Send + Sync + 'static) {
         self.exec_handlers.insert(cmd_key(cmd), Arc::new(f));
     }
 
-    pub fn on_probe(
-        &mut self,
-        cmd: &Cmd,
-        f: impl Fn(&MockState) -> CmdOutput + Send + Sync + 'static,
-    ) {
+    pub fn on_probe(&mut self, cmd: &Cmd, f: impl Fn(&MockState) -> CmdOutput + Send + Sync + 'static) {
         self.probe_handlers.insert(cmd_key(cmd), Arc::new(f));
     }
 
     fn check_write(&self, target: &str) -> SysResult<()> {
-        if let Some(pat) = &self.fail_writes_containing {
-            if target.to_ascii_lowercase().contains(pat.as_str()) {
-                return Err(SysError::AccessDenied(target.to_owned()));
-            }
+        if let Some(pat) = &self.fail_writes_containing
+            && target.to_ascii_lowercase().contains(pat.as_str())
+        {
+            return Err(SysError::AccessDenied(target.to_owned()));
         }
         Ok(())
     }
@@ -509,31 +494,19 @@ impl System for MockSystem {
         self.state
             .schemes
             .get(&scheme.to_ascii_lowercase())
-            .and_then(|s| {
-                s.get(&(subgroup.to_ascii_lowercase(), setting.to_ascii_lowercase()))
-            })
+            .and_then(|s| s.get(&(subgroup.to_ascii_lowercase(), setting.to_ascii_lowercase())))
             .copied()
             .ok_or_else(|| SysError::NotFound(format!("power setting {setting}")))
     }
 
-    fn power_write(
-        &mut self,
-        scheme: &str,
-        subgroup: &str,
-        setting: &str,
-        ac: u32,
-        dc: u32,
-    ) -> SysResult<()> {
+    fn power_write(&mut self, scheme: &str, subgroup: &str, setting: &str, ac: u32, dc: u32) -> SysResult<()> {
         self.check_write(&format!("power setting {setting}"))?;
         let s = self
             .state
             .schemes
             .get_mut(&scheme.to_ascii_lowercase())
             .ok_or_else(|| SysError::NotFound(format!("power scheme {scheme}")))?;
-        s.insert(
-            (subgroup.to_ascii_lowercase(), setting.to_ascii_lowercase()),
-            (ac, dc),
-        );
+        s.insert((subgroup.to_ascii_lowercase(), setting.to_ascii_lowercase()), (ac, dc));
         Ok(())
     }
 
@@ -569,9 +542,7 @@ impl System for MockSystem {
     }
 
     fn path_exists(&self, path: &str) -> bool {
-        self.state
-            .paths
-            .contains(&self.expand_env(path).to_ascii_lowercase())
+        self.state.paths.contains(&self.expand_env(path).to_ascii_lowercase())
     }
 
     fn is_admin(&self) -> bool {
@@ -620,8 +591,7 @@ mod tests {
     #[test]
     fn delete_key_only_when_empty() {
         let mut m = MockSystem::new();
-        m.reg_write(Hive::Hkcu, r"A\B\C", "x", &RegValue::Dword(1))
-            .unwrap();
+        m.reg_write(Hive::Hkcu, r"A\B\C", "x", &RegValue::Dword(1)).unwrap();
         assert!(!m.reg_delete_key_if_empty(Hive::Hkcu, r"A\B").unwrap());
         assert!(!m.reg_delete_key_if_empty(Hive::Hkcu, r"A\B\C").unwrap());
         m.reg_delete_value(Hive::Hkcu, r"A\B\C", "x").unwrap();
@@ -646,15 +616,9 @@ mod tests {
         let mut m = MockSystem::new();
         assert_eq!(m.service_start("SysMain").unwrap(), None);
         m.state.add_service("SysMain", StartType::Automatic);
-        assert_eq!(
-            m.service_start("sysmain").unwrap(),
-            Some(StartType::Automatic)
-        );
+        assert_eq!(m.service_start("sysmain").unwrap(), Some(StartType::Automatic));
         m.set_service_start("SysMain", StartType::Disabled).unwrap();
-        assert_eq!(
-            m.service_start("SysMain").unwrap(),
-            Some(StartType::Disabled)
-        );
+        assert_eq!(m.service_start("SysMain").unwrap(), Some(StartType::Disabled));
         assert!(m.set_service_start("Nope", StartType::Disabled).is_err());
     }
 

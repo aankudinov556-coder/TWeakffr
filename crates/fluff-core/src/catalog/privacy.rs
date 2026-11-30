@@ -19,8 +19,20 @@ pub(super) fn tweaks() -> Vec<Tweak> {
             .done(),
         tw(V, "advertising_id", Risk::Safe)
             .rec()
-            .dw(CU, r"Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo", "Enabled", 0, Some(1))
-            .dw(LM, r"SOFTWARE\Policies\Microsoft\Windows\AdvertisingInfo", "DisabledByGroupPolicy", 1, None)
+            .dw(
+                CU,
+                r"Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo",
+                "Enabled",
+                0,
+                Some(1),
+            )
+            .dw(
+                LM,
+                r"SOFTWARE\Policies\Microsoft\Windows\AdvertisingInfo",
+                "DisabledByGroupPolicy",
+                1,
+                None,
+            )
             .done(),
         tw(V, "tailored_experiences", Risk::Safe)
             .rec()
@@ -40,23 +52,59 @@ pub(super) fn tweaks() -> Vec<Tweak> {
             .done(),
         tw(V, "web_search_off", Risk::Safe)
             .rec()
-            .dw(CU, r"Software\Policies\Microsoft\Windows\Explorer", "DisableSearchBoxSuggestions", 1, None)
-            .dw(CU, r"Software\Microsoft\Windows\CurrentVersion\Search", "BingSearchEnabled", 0, None)
+            .dw(
+                CU,
+                r"Software\Policies\Microsoft\Windows\Explorer",
+                "DisableSearchBoxSuggestions",
+                1,
+                None,
+            )
+            .dw(
+                CU,
+                r"Software\Microsoft\Windows\CurrentVersion\Search",
+                "BingSearchEnabled",
+                0,
+                None,
+            )
             .explorer()
             .done(),
         tw(V, "copilot_off", Risk::Safe)
             .rec()
             .min_build(WIN11_22H2)
-            .dw(CU, r"Software\Policies\Microsoft\Windows\WindowsCopilot", "TurnOffWindowsCopilot", 1, None)
-            .dw(LM, r"SOFTWARE\Policies\Microsoft\Windows\WindowsCopilot", "TurnOffWindowsCopilot", 1, None)
+            .dw(
+                CU,
+                r"Software\Policies\Microsoft\Windows\WindowsCopilot",
+                "TurnOffWindowsCopilot",
+                1,
+                None,
+            )
+            .dw(
+                LM,
+                r"SOFTWARE\Policies\Microsoft\Windows\WindowsCopilot",
+                "TurnOffWindowsCopilot",
+                1,
+                None,
+            )
             .dw(CU, ADVANCED, "ShowCopilotButton", 0, None)
             .explorer()
             .done(),
         tw(V, "recall_off", Risk::Safe)
             .rec()
             .min_build(WIN11_24H2)
-            .dw(CU, r"Software\Policies\Microsoft\Windows\WindowsAI", "DisableAIDataAnalysis", 1, None)
-            .dw(LM, r"SOFTWARE\Policies\Microsoft\Windows\WindowsAI", "DisableAIDataAnalysis", 1, None)
+            .dw(
+                CU,
+                r"Software\Policies\Microsoft\Windows\WindowsAI",
+                "DisableAIDataAnalysis",
+                1,
+                None,
+            )
+            .dw(
+                LM,
+                r"SOFTWARE\Policies\Microsoft\Windows\WindowsAI",
+                "DisableAIDataAnalysis",
+                1,
+                None,
+            )
             .done(),
         tw(V, "feedback_off", Risk::Safe)
             .rec()
@@ -75,10 +123,34 @@ pub(super) fn tweaks() -> Vec<Tweak> {
         tw(V, "typing_data_off", Risk::Safe)
             .rec()
             .dw(CU, r"Software\Microsoft\Input\TIPC", "Enabled", 0, None)
-            .dw(CU, r"Software\Microsoft\InputPersonalization", "RestrictImplicitInkCollection", 1, None)
-            .dw(CU, r"Software\Microsoft\InputPersonalization", "RestrictImplicitTextCollection", 1, None)
-            .dw(CU, r"Software\Microsoft\InputPersonalization\TrainedDataStore", "HarvestContacts", 0, None)
-            .dw(CU, r"Software\Microsoft\Personalization\Settings", "AcceptedPrivacyPolicy", 0, None)
+            .dw(
+                CU,
+                r"Software\Microsoft\InputPersonalization",
+                "RestrictImplicitInkCollection",
+                1,
+                None,
+            )
+            .dw(
+                CU,
+                r"Software\Microsoft\InputPersonalization",
+                "RestrictImplicitTextCollection",
+                1,
+                None,
+            )
+            .dw(
+                CU,
+                r"Software\Microsoft\InputPersonalization\TrainedDataStore",
+                "HarvestContacts",
+                0,
+                None,
+            )
+            .dw(
+                CU,
+                r"Software\Microsoft\Personalization\Settings",
+                "AcceptedPrivacyPolicy",
+                0,
+                None,
+            )
             .done(),
         tw(V, "telemetry_tasks", Risk::Safe)
             .rec()
@@ -92,7 +164,13 @@ pub(super) fn tweaks() -> Vec<Tweak> {
             .task_off(r"\Microsoft\Windows\Feedback\Siuf\DmClientOnScenarioDownload")
             .done(),
         tw(V, "error_reporting_off", Risk::Safe)
-            .dw(LM, r"SOFTWARE\Microsoft\Windows\Windows Error Reporting", "Disabled", 1, None)
+            .dw(
+                LM,
+                r"SOFTWARE\Microsoft\Windows\Windows Error Reporting",
+                "Disabled",
+                1,
+                None,
+            )
             .svc("WerSvc", StartType::Disabled, StartType::Manual)
             .done(),
         tw(V, "app_launch_tracking_off", Risk::Safe)
@@ -110,7 +188,13 @@ pub(super) fn tweaks() -> Vec<Tweak> {
             .dw(CU, CDM, "SubscribedContent-353696Enabled", 0, Some(1))
             .dw(CU, CDM, "PreInstalledAppsEnabled", 0, Some(1))
             .dw(CU, CDM, "OemPreInstalledAppsEnabled", 0, Some(1))
-            .dw(LM, r"SOFTWARE\Policies\Microsoft\Windows\CloudContent", "DisableWindowsConsumerFeatures", 1, None)
+            .dw(
+                LM,
+                r"SOFTWARE\Policies\Microsoft\Windows\CloudContent",
+                "DisableWindowsConsumerFeatures",
+                1,
+                None,
+            )
             .done(),
         tw(V, "cloud_clipboard_off", Risk::Safe)
             .dw(LM, system_policy, "AllowCrossDeviceClipboard", 0, None)

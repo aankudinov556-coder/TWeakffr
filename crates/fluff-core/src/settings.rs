@@ -76,14 +76,13 @@ impl AppPaths {
         if let Some(dir) = std::env::var_os("FLUFFOS_TUNER_HOME") {
             return Self { dir: dir.into() };
         }
-        if let Ok(exe) = std::env::current_exe() {
-            if let Some(dir) = exe.parent() {
-                if dir.join("portable.txt").exists() {
-                    return Self {
-                        dir: dir.join("FluffOS Tuner Data"),
-                    };
-                }
-            }
+        if let Ok(exe) = std::env::current_exe()
+            && let Some(dir) = exe.parent()
+            && dir.join("portable.txt").exists()
+        {
+            return Self {
+                dir: dir.join("FluffOS Tuner Data"),
+            };
         }
         let base = dirs::data_local_dir().unwrap_or_else(std::env::temp_dir);
         Self {
@@ -184,10 +183,7 @@ mod tests {
         let back = ExportedConfig::from_json(&cfg.to_json(), |id| id == "a.b").unwrap();
         assert_eq!(back.tweaks, vec!["a.b"]);
         assert!(ExportedConfig::from_json("{}", |_| true).is_err());
-        assert!(
-            ExportedConfig::from_json(r#"{"app":"Other","version":"1","tweaks":[]}"#, |_| true)
-                .is_err()
-        );
+        assert!(ExportedConfig::from_json(r#"{"app":"Other","version":"1","tweaks":[]}"#, |_| true).is_err());
     }
 
     #[test]

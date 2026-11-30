@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#2b1846"/><stop offset="1" stop-color="#100a1a"/>
+  </linearGradient>
+  <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#a855f7" stop-opacity="0.35"/><stop offset="1" stop-color="#a855f7" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#2a2233"/><stop offset="1" stop-color="#0d0a12"/>
+  </linearGradient>
+  <linearGradient id="visor" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#1d1030"/><stop offset="1" stop-color="#07040c"/>
+  </linearGradient>
+  <linearGradient id="led" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#e9c8ff"/><stop offset="1" stop-color="#b15cff"/>
+  </linearGradient>
+  <linearGradient id="inner" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#c38bff"/><stop offset="1" stop-color="#7c3aed"/>
+  </linearGradient>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="4.5" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
+<rect x="8" y="8" width="240" height="240" rx="58" fill="url(#bg)"/><rect x="8.5" y="8.5" width="239" height="239" rx="57.5" fill="none" stroke="#3b2a55" stroke-width="1"/><circle cx="128" cy="132" r="96" fill="url(#halo)"/>
+<!-- ears -->
+<path d="M62 112 46 34c-1-6 4-10 9-7l58 45z" fill="url(#fur)" stroke="#3b2f48" stroke-width="2" stroke-linejoin="round"/>
+<path d="M194 112 210 34c1-6-4-10-9-7l-58 45z" fill="url(#fur)" stroke="#3b2f48" stroke-width="2" stroke-linejoin="round"/>
+<path d="M66 92 57 44l36 30z" fill="url(#inner)" opacity="0.9"/>
+<path d="M190 92 199 44l-36 30z" fill="url(#inner)" opacity="0.9"/>
+<path d="M50 40l-3-11c4-4 9-3 11 0z" fill="#f3eefb"/>
+<path d="M206 40l3-11c-4-4-9-3-11 0z" fill="#f3eefb"/>
+<!-- head -->
+<path d="M44 132c0-48 36-78 84-78s84 30 84 78v12c0 42-36 70-84 70s-84-28-84-70z" fill="url(#fur)" stroke="#3b2f48" stroke-width="2"/>
+<!-- cheek fluff (white accents) -->
+<path d="M46 150l-14 6 13 5-11 10 16 1-7 12 18-6" fill="#f3eefb" stroke="#f3eefb" stroke-width="2" stroke-linejoin="round"/>
+<path d="M210 150l14 6-13 5 11 10-16 1 7 12-18-6" fill="#f3eefb" stroke="#f3eefb" stroke-width="2" stroke-linejoin="round"/>
+<path d="M104 206c8 10 16 14 24 14s16-4 24-14l-12 3-12-8-12 8z" fill="#f3eefb"/>
+<!-- visor -->
+<path d="M74 100h108c12 0 20 8 20 20v20c0 22-18 38-40 38h-68c-22 0-40-16-40-38v-20c0-12 8-20 20-20z" fill="url(#visor)" stroke="#8b5cf6" stroke-width="3"/>
+<path d="M82 108h40" stroke="#ffffff" stroke-opacity="0.18" stroke-width="5" stroke-linecap="round"/>
+<g filter="url(#glow)"><rect x="83.58" y="127.18" width="6.05" height="6.05" rx="1.44" fill="url(#led)"/><rect x="90.78" y="119.98" width="6.05" height="6.05" rx="1.44" fill="url(#led)"/><rect x="97.98" y="112.78" width="6.05" height="6.05" rx="1.44" fill="url(#led)"/><rect x="105.18" y="119.98" width="6.05" height="6.05" rx="1.44" fill="url(#led)"/><rect x="112.38" y="127.18" width="6.05" height="6.05" rx="1.44" fill="url(#led)"/><rect x="137.58" y="127.18" width="6.05" height="6.05" rx="1.44" fill="url(#led)"/><rect x="144.78" y="119.98" width="6.05" height="6.05" rx="1.44" fill="url(#led)"/><rect x="151.98" y="112.78" width="6.05" height="6.05" rx="1.44" fill="url(#led)"/><rect x="159.18" y="119.98" width="6.05" height="6.05" rx="1.44" fill="url(#led)"/><rect x="166.38" y="127.18" width="6.05" height="6.05" rx="1.44" fill="url(#led)"/><rect x="114.93" y="149.73" width="4.54" height="4.54" rx="1.08" fill="#ff6ad5"/><rect x="120.33" y="155.13" width="4.54" height="4.54" rx="1.08" fill="#ff6ad5"/><rect x="125.73" y="149.73" width="4.54" height="4.54" rx="1.08" fill="#ff6ad5"/><rect x="131.13" y="155.13" width="4.54" height="4.54" rx="1.08" fill="#ff6ad5"/><rect x="136.53" y="149.73" width="4.54" height="4.54" rx="1.08" fill="#ff6ad5"/></g>
+</svg>

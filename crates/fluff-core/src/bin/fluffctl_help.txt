@@ -15,6 +15,7 @@ COMMANDS:
     import <file> [--dry-run]     apply tweaks from a JSON file
     clean [--scan]                disk cleanup of the default targets
     info                          system information
+    docs                          print the tweak reference as Markdown
 
 OPTIONS:
     --demo        use the simulated Windows 11 (nothing is changed)

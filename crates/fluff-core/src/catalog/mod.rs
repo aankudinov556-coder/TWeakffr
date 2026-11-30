@@ -15,9 +15,7 @@ mod security;
 mod services;
 mod updates;
 
-use crate::model::{
-    Action, Category, Cmd, Hive, PowerPlan, Probe, RegValue, Restart, Risk, StartType, Tweak,
-};
+use crate::model::{Action, Category, Cmd, Hive, PowerPlan, Probe, RegValue, Restart, Risk, StartType, Tweak};
 use std::collections::HashMap;
 use std::sync::LazyLock;
 
@@ -44,11 +42,7 @@ impl Catalog {
         tweaks.extend(apps::tweaks());
         tweaks.extend(updates::tweaks());
         tweaks.extend(security::tweaks());
-        let index = tweaks
-            .iter()
-            .enumerate()
-            .map(|(i, t)| (t.id.clone(), i))
-            .collect();
+        let index = tweaks.iter().enumerate().map(|(i, t)| (t.id.clone(), i)).collect();
         Self { tweaks, index }
     }
 
@@ -85,10 +79,8 @@ pub(crate) const LM: Hive = Hive::Hklm;
 
 pub(crate) const ADVANCED: &str = r"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced";
 pub(crate) const CDM: &str = r"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager";
-pub(crate) const SYSTEM_PROFILE: &str =
-    r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile";
-pub(crate) const MEMORY_MANAGEMENT: &str =
-    r"SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management";
+pub(crate) const SYSTEM_PROFILE: &str = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile";
+pub(crate) const MEMORY_MANAGEMENT: &str = r"SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management";
 
 /// Windows 11 21H2
 pub(crate) const WIN11: u32 = 22000;
@@ -191,14 +183,7 @@ impl B {
     }
 
     /// Set a power setting for AC (and optionally DC) on the active plan.
-    pub fn power(
-        mut self,
-        subgroup: &str,
-        setting: &str,
-        ac: u32,
-        dc: Option<u32>,
-        defaults: (u32, u32),
-    ) -> Self {
+    pub fn power(mut self, subgroup: &str, setting: &str, ac: u32, dc: Option<u32>, defaults: (u32, u32)) -> Self {
         self.0.actions.push(Action::PowerSetting {
             subgroup: subgroup.into(),
             setting: setting.into(),
@@ -216,11 +201,7 @@ impl B {
     }
 
     pub fn shell(mut self, apply: Vec<Cmd>, revert: Vec<Cmd>, probe: Probe) -> Self {
-        self.0.actions.push(Action::Shell {
-            apply,
-            revert,
-            probe,
-        });
+        self.0.actions.push(Action::Shell { apply, revert, probe });
         self
     }
 

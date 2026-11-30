@@ -109,13 +109,11 @@ pub fn profile_tweaks(catalog: &Catalog, profile: ProfileId) -> Vec<String> {
                 || t.id == "services.geolocation"
         }),
         ProfileId::Laptop => pick(&|t| {
-            (t.recommended && !LAPTOP_EXCLUDE.contains(&t.id.as_str()))
-                || LAPTOP_EXTRA.contains(&t.id.as_str())
+            (t.recommended && !LAPTOP_EXCLUDE.contains(&t.id.as_str())) || LAPTOP_EXTRA.contains(&t.id.as_str())
         }),
-        ProfileId::Debloat => pick(&|t| {
-            (t.category == Category::Apps && t.risk == Risk::Safe)
-                || DEBLOAT_EXTRA.contains(&t.id.as_str())
-        }),
+        ProfileId::Debloat => {
+            pick(&|t| (t.category == Category::Apps && t.risk == Risk::Safe) || DEBLOAT_EXTRA.contains(&t.id.as_str()))
+        }
         ProfileId::Maximum => pick(&|t| t.reversible()),
     }
 }
@@ -171,7 +169,12 @@ mod tests {
     #[test]
     fn laptop_has_no_power_hungry_tweaks() {
         let ids = profile_tweaks(catalog(), ProfileId::Laptop);
-        for bad in ["power.ultimate_plan", "power.cpu_min_100", "power.core_parking_off", "power.throttling_off"] {
+        for bad in [
+            "power.ultimate_plan",
+            "power.cpu_min_100",
+            "power.core_parking_off",
+            "power.throttling_off",
+        ] {
             assert!(!ids.iter().any(|i| i == bad), "laptop contains {bad}");
         }
     }

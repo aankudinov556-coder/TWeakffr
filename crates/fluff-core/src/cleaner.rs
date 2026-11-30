@@ -95,7 +95,7 @@ pub fn target(id: &str) -> Option<&'static CleanTarget> {
     TARGETS.iter().find(|t| t.id == id)
 }
 
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct ScanResult {
     pub bytes: u64,
     pub files: u64,
@@ -113,8 +113,7 @@ fn matches(name: &str, pattern: Option<(&str, &str)>) -> bool {
         None => true,
         Some((prefix, suffix)) => {
             let n = name.to_ascii_lowercase();
-            n.starts_with(&prefix.to_ascii_lowercase())
-                && n.ends_with(&suffix.to_ascii_lowercase())
+            n.starts_with(&prefix.to_ascii_lowercase()) && n.ends_with(&suffix.to_ascii_lowercase())
         }
     }
 }

@@ -15,11 +15,7 @@ pub enum SysError {
     #[error("not found: {0}")]
     NotFound(String),
     #[error("command `{cmd}` failed with code {code}: {stderr}")]
-    Command {
-        cmd: String,
-        code: i32,
-        stderr: String,
-    },
+    Command { cmd: String, code: i32, stderr: String },
     #[error("unsupported on this system: {0}")]
     Unsupported(String),
     #[error("{0}")]
@@ -102,14 +98,7 @@ pub trait System: Send {
     fn power_delete(&mut self, scheme: &str) -> SysResult<()>;
     /// Returns `(ac, dc)` indices.
     fn power_read(&self, scheme: &str, subgroup: &str, setting: &str) -> SysResult<(u32, u32)>;
-    fn power_write(
-        &mut self,
-        scheme: &str,
-        subgroup: &str,
-        setting: &str,
-        ac: u32,
-        dc: u32,
-    ) -> SysResult<()>;
+    fn power_write(&mut self, scheme: &str, subgroup: &str, setting: &str, ac: u32, dc: u32) -> SysResult<()>;
 
     // ---- Store apps -----------------------------------------------------
     fn appx_installed(&self, package: &str) -> SysResult<bool>;
@@ -162,12 +151,10 @@ pub trait System: Send {
             if !sub.chars().all(|c| c.is_ascii_digit()) {
                 continue;
             }
-            if let Ok(Some(RegValue::Sz(name))) =
-                self.reg_read(Hive::Hklm, &format!(r"{class}\{sub}"), "DriverDesc")
+            if let Ok(Some(RegValue::Sz(name))) = self.reg_read(Hive::Hklm, &format!(r"{class}\{sub}"), "DriverDesc")
+                && !out.contains(&name)
             {
-                if !out.contains(&name) {
-                    out.push(name);
-                }
+                out.push(name);
             }
         }
         out
@@ -222,10 +209,7 @@ mod tests {
             "TEMP" => Some(r"C:\Users\u\AppData\Local\Temp".to_string()),
             _ => None,
         };
-        assert_eq!(
-            expand_env_with(r"%SystemRoot%\Temp", lookup),
-            r"C:\Windows\Temp"
-        );
+        assert_eq!(expand_env_with(r"%SystemRoot%\Temp", lookup), r"C:\Windows\Temp");
         assert_eq!(expand_env_with("%TEMP%", lookup), r"C:\Users\u\AppData\Local\Temp");
         assert_eq!(expand_env_with("%NOPE%\\x", lookup), "%NOPE%\\x");
         assert_eq!(expand_env_with("100%", lookup), "100%");

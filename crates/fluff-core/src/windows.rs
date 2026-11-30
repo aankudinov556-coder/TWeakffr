@@ -83,9 +83,7 @@ impl WindowsSystem {
             "Get-AppxPackage -AllUsers | Select-Object -ExpandProperty Name",
         ))?;
         if out.code != 0 {
-            out = self.run_ok(&Cmd::powershell(
-                "Get-AppxPackage | Select-Object -ExpandProperty Name",
-            ))?;
+            out = self.run_ok(&Cmd::powershell("Get-AppxPackage | Select-Object -ExpandProperty Name"))?;
         }
         let set: HashSet<String> = out
             .stdout
@@ -132,23 +130,15 @@ fn to_win(v: &RegValue) -> winreg::RegValue<'static> {
 }
 
 fn from_win(v: &winreg::RegValue) -> Option<RegValue> {
-    let units = |b: &[u8]| -> Vec<u16> {
-        b.chunks_exact(2)
-            .map(|c| u16::from_le_bytes([c[0], c[1]]))
-            .collect()
-    };
+    let units = |b: &[u8]| -> Vec<u16> { b.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect() };
     let string = |b: &[u8]| {
         let u = units(b);
         let end = u.iter().position(|&c| c == 0).unwrap_or(u.len());
         String::from_utf16_lossy(&u[..end])
     };
     Some(match v.vtype {
-        REG_DWORD if v.bytes.len() >= 4 => {
-            RegValue::Dword(u32::from_le_bytes(v.bytes[..4].try_into().ok()?))
-        }
-        REG_QWORD if v.bytes.len() >= 8 => {
-            RegValue::Qword(u64::from_le_bytes(v.bytes[..8].try_into().ok()?))
-        }
+        REG_DWORD if v.bytes.len() >= 4 => RegValue::Dword(u32::from_le_bytes(v.bytes[..4].try_into().ok()?)),
+        REG_QWORD if v.bytes.len() >= 8 => RegValue::Qword(u64::from_le_bytes(v.bytes[..8].try_into().ok()?)),
         REG_SZ => RegValue::Sz(string(&v.bytes)),
         REG_EXPAND_SZ => RegValue::ExpandSz(string(&v.bytes)),
         REG_MULTI_SZ => RegValue::MultiSz(
@@ -255,12 +245,7 @@ impl System for WindowsSystem {
         let out = self.run(&Cmd::new("sc.exe", &["config", name, "start=", arg]))?;
         if out.code != 0 {
             // protected services refuse SCM changes: fall back to the registry
-            self.reg_write(
-                Hive::Hklm,
-                &key,
-                "Start",
-                &RegValue::Dword(start.as_dword()),
-            )?;
+            self.reg_write(Hive::Hklm, &key, "Start", &RegValue::Dword(start.as_dword()))?;
         }
         if start == StartType::Disabled {
             let _ = self.run(&Cmd::new("sc.exe", &["stop", name]));
@@ -269,8 +254,7 @@ impl System for WindowsSystem {
     }
 
     fn task_enabled(&self, path: &str) -> SysResult<Option<bool>> {
-        let rel = parse::task_file_rel(path)
-            .ok_or_else(|| SysError::Other(format!("bad task path {path}")))?;
+        let rel = parse::task_file_rel(path).ok_or_else(|| SysError::Other(format!("bad task path {path}")))?;
         let file = format!(r"{}\System32\Tasks\{rel}", self.expand_env("%SystemRoot%"));
         match std::fs::read(&file) {
             Ok(bytes) => Ok(Some(parse::task_xml_enabled(&parse::decode_text(&bytes)))),
@@ -287,8 +271,7 @@ impl System for WindowsSystem {
 
     fn power_active_scheme(&self) -> SysResult<String> {
         let out = self.run_ok(&Cmd::new("powercfg.exe", &["/getactivescheme"]))?;
-        parse::find_guid(&out.stdout)
-            .ok_or_else(|| SysError::Other("cannot parse powercfg /getactivescheme".into()))
+        parse::find_guid(&out.stdout).ok_or_else(|| SysError::Other("cannot parse powercfg /getactivescheme".into()))
     }
 
     fn power_set_active(&mut self, scheme: &str) -> SysResult<()> {
@@ -299,7 +282,7 @@ impl System for WindowsSystem {
     fn power_scheme_exists(&self, scheme: &str) -> SysResult<bool> {
         let out = self.run_ok(&Cmd::new("powercfg.exe", &["/list"]))?;
         let s = scheme.to_ascii_lowercase();
-        Ok(parse::all_guids(&out.stdout).iter().any(|g| *g == s))
+        Ok(parse::all_guids(&out.stdout).contains(&s))
     }
 
     fn power_duplicate(&mut self, source: &str, dest: &str, name: &str) -> SysResult<()> {
@@ -309,8 +292,7 @@ impl System for WindowsSystem {
     }
 
     fn power_delete(&mut self, scheme: &str) -> SysResult<()> {
-        self.run_ok(&Cmd::new("powercfg.exe", &["/delete", scheme]))
-            .map(|_| ())
+        self.run_ok(&Cmd::new("powercfg.exe", &["/delete", scheme])).map(|_| ())
     }
 
     fn power_read(&self, scheme: &str, subgroup: &str, setting: &str) -> SysResult<(u32, u32)> {
@@ -318,18 +300,10 @@ impl System for WindowsSystem {
         if out.code != 0 {
             return Err(SysError::NotFound(format!("power setting {setting}")));
         }
-        parse::power_query_values(&out.stdout)
-            .ok_or_else(|| SysError::NotFound(format!("power setting {setting}")))
+        parse::power_query_values(&out.stdout).ok_or_else(|| SysError::NotFound(format!("power setting {setting}")))
     }
 
-    fn power_write(
-        &mut self,
-        scheme: &str,
-        subgroup: &str,
-        setting: &str,
-        ac: u32,
-        dc: u32,
-    ) -> SysResult<()> {
+    fn power_write(&mut self, scheme: &str, subgroup: &str, setting: &str, ac: u32, dc: u32) -> SysResult<()> {
         self.run_ok(&Cmd::new(
             "powercfg.exe",
             &["/setacvalueindex", scheme, subgroup, setting, &ac.to_string()],

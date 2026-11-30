@@ -51,11 +51,7 @@ pub struct Engine {
 impl Engine {
     pub fn new(sys: Box<dyn System>, backups: BackupStore) -> Self {
         let os_build = sys.os_info().build;
-        Self {
-            sys,
-            backups,
-            os_build,
-        }
+        Self { sys, backups, os_build }
     }
 
     pub fn os_build(&self) -> u32 {
@@ -71,18 +67,10 @@ impl Engine {
         let res: Result<ActionState, SysError> = (|| {
             Ok(match action {
                 Action::Reg {
-                    hive,
-                    key,
-                    name,
-                    value,
-                    ..
+                    hive, key, name, value, ..
                 } => bool_state(sys.reg_read(*hive, key, name)?.as_ref() == Some(value)),
                 Action::RegEachSubkey {
-                    hive,
-                    key,
-                    name,
-                    value,
-                    ..
+                    hive, key, name, value, ..
                 } => {
                     let subs = sys.reg_subkeys(*hive, key)?;
                     if subs.is_empty() {
@@ -90,9 +78,7 @@ impl Engine {
                     } else {
                         let mut all = true;
                         for s in &subs {
-                            if sys.reg_read(*hive, &format!(r"{key}\{s}"), name)?.as_ref()
-                                != Some(value)
-                            {
+                            if sys.reg_read(*hive, &format!(r"{key}\{s}"), name)?.as_ref() != Some(value) {
                                 all = false;
                                 break;
                             }
@@ -119,14 +105,10 @@ impl Engine {
                     match sys.power_read(&scheme, subgroup, setting) {
                         Err(SysError::NotFound(_)) => ActionState::NotApplicable,
                         Err(e) => return Err(e),
-                        Ok((cur_ac, cur_dc)) => {
-                            bool_state(cur_ac == *ac && dc.is_none_or(|dc| dc == cur_dc))
-                        }
+                        Ok((cur_ac, cur_dc)) => bool_state(cur_ac == *ac && dc.is_none_or(|dc| dc == cur_dc)),
                     }
                 }
-                Action::PowerPlan(plan) => {
-                    bool_state(sys.power_active_scheme()?.eq_ignore_ascii_case(&plan.guid))
-                }
+                Action::PowerPlan(plan) => bool_state(sys.power_active_scheme()?.eq_ignore_ascii_case(&plan.guid)),
                 Action::Shell { probe, .. } => bool_state(self.probe(probe)?),
                 Action::AppxRemove { package } => bool_state(!sys.appx_installed(package)?),
             })
@@ -137,12 +119,7 @@ impl Engine {
     fn probe(&self, probe: &Probe) -> Result<bool, SysError> {
         let sys = &*self.sys;
         Ok(match probe {
-            Probe::RegEquals {
-                hive,
-                key,
-                name,
-                value,
-            } => sys.reg_read(*hive, key, name)?.as_ref() == Some(value),
+            Probe::RegEquals { hive, key, name, value } => sys.reg_read(*hive, key, name)?.as_ref() == Some(value),
             Probe::LineStartsWith { cmd, prefix } => {
                 let out = sys.exec_probe(cmd)?;
                 let prefix = prefix.to_ascii_lowercase();
@@ -246,9 +223,7 @@ impl Engine {
     fn capture(&self, action: &Action) -> Result<Snapshot, SysError> {
         let sys = &*self.sys;
         Ok(match action {
-            Action::Reg {
-                hive, key, name, ..
-            } => {
+            Action::Reg { hive, key, name, .. } => {
                 let created_below = if sys.reg_key_exists(*hive, key)? {
                     None
                 } else {
@@ -266,9 +241,7 @@ impl Engine {
                     created_below,
                 }
             }
-            Action::RegEachSubkey {
-                hive, key, name, ..
-            } => {
+            Action::RegEachSubkey { hive, key, name, .. } => {
                 let mut entries = Vec::new();
                 for s in sys.reg_subkeys(*hive, key)? {
                     let v = sys.reg_read(*hive, &format!(r"{key}\{s}"), name)?;
@@ -288,9 +261,7 @@ impl Engine {
                 Some(prev) => Snapshot::Task { prev },
                 None => Snapshot::Skipped,
             },
-            Action::PowerSetting {
-                subgroup, setting, ..
-            } => {
+            Action::PowerSetting { subgroup, setting, .. } => {
                 let scheme = sys.power_active_scheme()?;
                 match sys.power_read(&scheme, subgroup, setting) {
                     Ok((ac, dc)) => Snapshot::PowerSetting { scheme, ac, dc },
@@ -318,18 +289,10 @@ impl Engine {
         let sys = &mut *self.sys;
         match action {
             Action::Reg {
-                hive,
-                key,
-                name,
-                value,
-                ..
+                hive, key, name, value, ..
             } => sys.reg_write(*hive, key, name, value),
             Action::RegEachSubkey {
-                hive,
-                key,
-                name,
-                value,
-                ..
+                hive, key, name, value, ..
             } => {
                 if let Snapshot::RegEach { entries } = snapshot {
                     for (s, _) in entries {
@@ -347,12 +310,7 @@ impl Engine {
                 dc,
                 ..
             } => {
-                let Snapshot::PowerSetting {
-                    scheme,
-                    dc: cur_dc,
-                    ..
-                } = snapshot
-                else {
+                let Snapshot::PowerSetting { scheme, dc: cur_dc, .. } = snapshot else {
                     return Ok(());
                 };
                 sys.power_write(scheme, subgroup, setting, *ac, dc.unwrap_or(*cur_dc))?;
@@ -382,15 +340,7 @@ impl Engine {
         let sys = &mut *self.sys;
         match (action, snapshot) {
             (_, Snapshot::Skipped) => Ok(()),
-            (
-                Action::Reg {
-                    hive, key, name, ..
-                },
-                Snapshot::Reg {
-                    prev,
-                    created_below,
-                },
-            ) => {
+            (Action::Reg { hive, key, name, .. }, Snapshot::Reg { prev, created_below }) => {
                 match prev {
                     Some(v) => sys.reg_write(*hive, key, name, v)?,
                     None => sys.reg_delete_value(*hive, key, name)?,
@@ -406,12 +356,7 @@ impl Engine {
                 }
                 Ok(())
             }
-            (
-                Action::RegEachSubkey {
-                    hive, key, name, ..
-                },
-                Snapshot::RegEach { entries },
-            ) => {
+            (Action::RegEachSubkey { hive, key, name, .. }, Snapshot::RegEach { entries }) => {
                 for (s, prev) in entries {
                     let k = format!(r"{key}\{s}");
                     if !sys.reg_key_exists(*hive, &k)? {
@@ -424,18 +369,9 @@ impl Engine {
                 }
                 Ok(())
             }
-            (Action::Service { name, .. }, Snapshot::Service { prev }) => {
-                sys.set_service_start(name, *prev)
-            }
-            (Action::Task { path, .. }, Snapshot::Task { prev }) => {
-                sys.set_task_enabled(path, *prev)
-            }
-            (
-                Action::PowerSetting {
-                    subgroup, setting, ..
-                },
-                Snapshot::PowerSetting { scheme, ac, dc },
-            ) => {
+            (Action::Service { name, .. }, Snapshot::Service { prev }) => sys.set_service_start(name, *prev),
+            (Action::Task { path, .. }, Snapshot::Task { prev }) => sys.set_task_enabled(path, *prev),
+            (Action::PowerSetting { subgroup, setting, .. }, Snapshot::PowerSetting { scheme, ac, dc }) => {
                 if !sys.power_scheme_exists(scheme)? {
                     return Ok(());
                 }
@@ -443,13 +379,7 @@ impl Engine {
                 let active = sys.power_active_scheme()?;
                 sys.power_set_active(&active)
             }
-            (
-                Action::PowerPlan(plan),
-                Snapshot::PowerPlan {
-                    prev_active,
-                    created,
-                },
-            ) => {
+            (Action::PowerPlan(plan), Snapshot::PowerPlan { prev_active, created }) => {
                 let target = if sys.power_scheme_exists(prev_active)? {
                     prev_active.as_str()
                 } else {
@@ -599,9 +529,7 @@ impl Engine {
             Action::Shell { revert, .. } => run_all(sys, revert),
             Action::AppxRemove { package } => {
                 if !sys.appx_installed(package)? {
-                    warnings.push(format!(
-                        "{package}: reinstall it from Microsoft Store if you need it"
-                    ));
+                    warnings.push(format!("{package}: reinstall it from Microsoft Store if you need it"));
                 }
                 Ok(())
             }

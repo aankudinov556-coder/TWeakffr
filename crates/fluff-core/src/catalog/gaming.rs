@@ -14,15 +14,33 @@ pub(super) fn tweaks() -> Vec<Tweak> {
         tw(G, "game_dvr_off", Risk::Safe)
             .rec()
             .dw(CU, gcs, "GameDVR_Enabled", 0, Some(1))
-            .dw(CU, r"Software\Microsoft\Windows\CurrentVersion\GameDVR", "AppCaptureEnabled", 0, None)
-            .dw(LM, r"SOFTWARE\Policies\Microsoft\Windows\GameDVR", "AllowGameDVR", 0, None)
+            .dw(
+                CU,
+                r"Software\Microsoft\Windows\CurrentVersion\GameDVR",
+                "AppCaptureEnabled",
+                0,
+                None,
+            )
+            .dw(
+                LM,
+                r"SOFTWARE\Policies\Microsoft\Windows\GameDVR",
+                "AllowGameDVR",
+                0,
+                None,
+            )
             .done(),
         tw(G, "gamebar_tips_off", Risk::Safe)
             .dw(CU, r"Software\Microsoft\GameBar", "ShowStartupPanel", 0, None)
             .dw(CU, r"Software\Microsoft\GameBar", "UseNexusForGameBarEnabled", 0, None)
             .done(),
         tw(G, "hags", Risk::Moderate)
-            .dw(LM, r"SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "HwSchMode", 2, None)
+            .dw(
+                LM,
+                r"SYSTEM\CurrentControlSet\Control\GraphicsDrivers",
+                "HwSchMode",
+                2,
+                None,
+            )
             .reboot()
             .done(),
         tw(G, "mmcss_games", Risk::Safe)
