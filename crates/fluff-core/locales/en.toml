@@ -1,0 +1,800 @@
+# FluffOS Tuner — English localization.
+# Keys must match ru.toml (enforced by tests).
+
+[test]
+greeting = "Hello, {name}!"
+
+[app]
+name = "FluffOS Tuner"
+tagline = "Windows 11 tuning with Byte"
+demo_badge = "Demo mode: changes are simulated"
+admin_badge = "Administrator"
+no_admin_badge = "Not elevated"
+restart_admin = "Restart as administrator"
+
+[nav]
+section_overview = "Overview"
+section_tweaks = "Tweaks"
+section_tools = "Tools"
+dashboard = "Home"
+profiles = "Presets"
+cleanup = "Cleanup"
+backups = "Backups"
+journal = "Journal"
+settings = "Settings"
+about = "About"
+
+[risk]
+safe = "Safe"
+moderate = "Moderate"
+dangerous = "Dangerous"
+
+[status]
+applied = "Applied"
+not_applied = "Not applied"
+partial = "Partial"
+unsupported = "Unavailable"
+unknown = "Unknown"
+scanning = "Checking…"
+
+[dash]
+hello = "Hi! I'm Byte."
+hello_sub = "Let's make your PC faster and quieter."
+score = "Optimization"
+score_hint = "{applied} of {total} recommended tweaks"
+cpu = "CPU"
+ram = "Memory"
+disk = "Disk"
+net = "Network"
+gpu = "Graphics"
+os = "System"
+uptime = "Uptime"
+threads = "{n} threads"
+live = "Live monitoring"
+system_info = "System"
+quick_actions = "Quick actions"
+apply_recommended = "Apply recommended"
+restore_point = "Restore point"
+clean_disk = "Clean disk"
+applied_total = "Tweaks applied"
+backups_total = "Backups"
+down = "Down"
+up = "Up"
+used_of = "{used} of {total}"
+
+[tweaks]
+search = "Search tweaks…"
+details = "Details"
+technical = "What exactly changes"
+revert = "Revert"
+reset = "Reset to Windows default"
+reboot = "Reboot required"
+explorer = "Explorer restart required"
+admin = "Administrator rights required"
+irreversible = "Irreversible"
+pending = "Changes: {n}"
+apply = "Apply"
+discard = "Cancel"
+enable_safe = "Select safe ones"
+nothing_found = "Nothing found. Try another query."
+count = "{applied} of {total} applied"
+has_backup = "Backup available"
+min_build = "Requires build {build} or newer"
+search_results = "Search results"
+
+[danger]
+title = "Danger zone"
+banner = "These tweaks weaken system protection. Enable them only if you know exactly why."
+confirm_title = "Enable it?"
+confirm_text = "“{name}” lowers Windows security. You can revert it, but while it is active your PC is less protected."
+confirm_check = "I understand the risks and know how to revert"
+confirm = "Enable"
+cancel = "Cancel"
+
+[profiles]
+title = "Presets"
+subtitle = "Ready-made sets of tweaks. Dangerous tweaks are never part of a preset."
+will_change = "Will change: {n}"
+already = "Already applied: {n}"
+apply = "Apply preset"
+preview = "Show list"
+irreversible_note = "Removes apps — this cannot be undone."
+done = "Everything is applied"
+
+[cleanup]
+title = "Disk cleanup"
+subtitle = "Deletes temporary files and caches. Locked files are skipped."
+scan = "Scan"
+scanning = "Scanning…"
+clean = "Clean selected"
+cleaning = "Cleaning…"
+found = "Found: {size}"
+freed = "Freed: {size}"
+files = "{n} files"
+recycle = "Empty Recycle Bin"
+not_scanned = "Press “Scan” to see how much space can be freed."
+
+[backups]
+title = "Backups"
+subtitle = "Before every change I remember the original state. Reverting puts everything back."
+empty = "Nothing here yet — no tweaks applied."
+created = "Saved {date}"
+revert_all = "Revert all"
+export = "Export settings"
+import = "Import settings"
+create_point = "Create restore point"
+point_hint = "A Windows restore point is an extra system-level safety net."
+export_done = "Saved to {path}"
+import_done = "Tweaks imported: {n}"
+import_failed = "Import failed: {err}"
+
+[journal]
+title = "Journal"
+empty = "The journal is empty."
+clear = "Clear journal"
+applied = "Applied"
+reverted = "Reverted"
+reset = "Reset"
+failed = "Error"
+cleanup = "Cleanup"
+restore_point = "Restore point"
+info = "Info"
+
+[settings]
+title = "Settings"
+language = "Language"
+theme = "Theme"
+theme_system = "Follow Windows"
+theme_dark = "Dark"
+theme_light = "Light"
+animations = "Interface animations"
+animations_hint = "Turn off for reduced motion."
+mascot = "Show Byte"
+restore_point = "Create a restore point before applying"
+danger_zone = "Show the “Danger zone” in the menu"
+scale = "Interface scale"
+data_folder = "Data folder"
+open_folder = "Open folder"
+mascot_folder = "Custom mascot art: drop PNGs into the mascot folder"
+
+[about]
+title = "About"
+version = "Version {v}"
+text = "FluffOS Tuner is an open-source tweaker for Windows 11. Every change is reversible: the original state is saved before applying, and the stock Windows value of every tweak is known."
+mascot = "Mascot Byte is a protogen girl with an amethyst visor."
+fonts = "Fonts: Comfortaa, Manrope, JetBrains Mono (SIL OFL 1.1)."
+license = "MIT license"
+
+[toast]
+applied = "Applied: {n}"
+reverted = "Reverted: {n}"
+failed = "Failed: {err}"
+reboot = "Reboot your PC for the changes to take effect"
+explorer = "Restart Explorer to see the changes"
+restart_explorer = "Restart Explorer"
+point_created = "Restore point created"
+point_failed = "Could not create a restore point: {err}"
+needs_admin = "Administrator rights required"
+cleaned = "Freed {size}"
+
+[mascot]
+tip_1 = "Tip: visit “Backups” before experimenting — everything can be reverted there."
+tip_2 = "Tip: the “Recommended” preset is safe for any PC."
+tip_3 = "Tip: tweaks marked ⟲ need a reboot."
+tip_4 = "Tip: Ctrl+F searches all tweaks."
+working = "Working…"
+success = "Done! ✦"
+error = "Oops… something went wrong."
+warning = "Careful, that's a dangerous tweak!"
+heavy = "Whoa, the CPU is hot!"
+sleepy = "Zzz…"
+
+[cat.performance]
+name = "Performance"
+desc = "Responsiveness, file system, memory and background services."
+
+[cat.gaming]
+name = "Gaming"
+desc = "Game Mode, priorities, raw mouse input and low latency."
+
+[cat.power]
+name = "Power"
+desc = "Power plan, throttling, core parking and device power saving."
+
+[cat.privacy]
+name = "Privacy"
+desc = "Telemetry, ads, Copilot, Recall and data collection."
+
+[cat.network]
+name = "Network"
+desc = "Latency, network throttling, P2P updates and DNS."
+
+[cat.interface]
+name = "Interface"
+desc = "Explorer, taskbar, Start menu and appearance."
+
+[cat.services]
+name = "Services"
+desc = "Disable services most people never use."
+
+[cat.apps]
+name = "Apps"
+desc = "Remove preinstalled apps. They can only come back from Microsoft Store."
+
+[cat.updates]
+name = "Updates"
+desc = "Control Windows Update: restarts, drivers, deferral."
+
+[cat.security]
+name = "Danger zone"
+desc = "Disables protection mechanisms for performance. Experts only."
+
+[profile.recommended]
+name = "Recommended"
+desc = "A safe set for any PC: less telemetry, snappier feel."
+
+[profile.gaming]
+name = "Gaming"
+desc = "Max FPS, min latency: power, timers, network and game settings."
+
+[profile.privacy]
+name = "Privacy"
+desc = "Turns off telemetry, ads, Copilot, Recall and data collection."
+
+[profile.laptop]
+name = "Laptop"
+desc = "Responsiveness and privacy without hurting battery life."
+
+[profile.debloat]
+name = "Debloat"
+desc = "Removes ad-ware and useless preinstalled apps and suggestions."
+
+[profile.maximum]
+name = "Maximum"
+desc = "Every safe and moderate reversible tweak at once."
+
+[clean.user_temp]
+name = "User temporary files"
+desc = "The %TEMP% folder."
+
+[clean.windows_temp]
+name = "Windows temporary files"
+desc = "C:\\Windows\\Temp."
+
+[clean.update_cache]
+name = "Windows Update cache"
+desc = "Downloaded update installers."
+
+[clean.delivery_optimization]
+name = "Delivery Optimization cache"
+desc = "Update files kept for sharing with other PCs."
+
+[clean.thumbnails]
+name = "Thumbnail cache"
+desc = "Rebuilt automatically."
+
+[clean.shader_cache]
+name = "Shader cache"
+desc = "DirectX, NVIDIA, AMD, Intel. First game launches may take longer."
+
+[clean.crash_dumps]
+name = "Crash dumps and error reports"
+desc = "Minidumps and Windows Error Reporting files."
+
+[clean.logs]
+name = "Setup logs"
+desc = "CBS and Panther logs."
+
+# ---------------------------------------------------------------- Performance
+[tweak.performance.menu_show_delay]
+name = "Instant menus"
+desc = "Removes the 400 ms delay before submenus open."
+
+[tweak.performance.startup_delay]
+name = "No startup delay"
+desc = "Startup apps launch right away instead of ~10 seconds after sign-in."
+
+[tweak.performance.priority_separation]
+name = "Foreground priority boost"
+desc = "Short quanta and a 3× CPU boost for the window in front (Win32PrioritySeparation = 0x26)."
+
+[tweak.performance.reduce_animations]
+name = "Fewer animations"
+desc = "Disables window, taskbar and Aero Peek animations. The UI feels snappier."
+
+[tweak.performance.fast_startup_off]
+name = "Disable Fast Startup"
+desc = "Every shutdown becomes a real one: fewer driver and update glitches."
+
+[tweak.performance.hibernation_off]
+name = "Disable hibernation"
+desc = "Deletes hiberfil.sys (frees several GB). Hibernate and Fast Startup become unavailable."
+
+[tweak.performance.paging_executive]
+name = "Keep kernel in RAM"
+desc = "Kernel and drivers are never paged out. Makes sense with 16 GB of RAM or more."
+
+[tweak.performance.ntfs_last_access]
+name = "NTFS: no last-access stamps"
+desc = "NTFS stops updating access time on every read — fewer pointless disk writes."
+
+[tweak.performance.ntfs_8dot3]
+name = "NTFS: no 8.3 short names"
+desc = "Stops creating DOS names for new files. Speeds up huge folders."
+
+[tweak.performance.memory_compression_off]
+name = "Disable memory compression"
+desc = "Saves CPU time on PCs with lots of RAM (32 GB+). Don't enable with little memory."
+
+[tweak.performance.sysmain_off]
+name = "Disable SysMain (Superfetch)"
+desc = "Stops background prefetching. On SSDs launch speed barely changes, background load drops."
+
+[tweak.performance.search_indexing_off]
+name = "Disable search indexing"
+desc = "Windows Search stops indexing drives. File search in Start gets slower."
+
+[tweak.performance.background_apps_off]
+name = "Block background apps"
+desc = "Store apps can't run in the background. Their notifications may stop."
+
+[tweak.performance.fast_shutdown]
+name = "Faster service shutdown"
+desc = "Services get 2 seconds instead of 5 to stop when shutting down."
+
+[tweak.performance.auto_end_tasks]
+name = "Auto-close hung apps"
+desc = "Hung apps are closed automatically on shutdown. Unsaved data in them is lost."
+
+# ---------------------------------------------------------------- Gaming
+[tweak.gaming.game_mode]
+name = "Game Mode"
+desc = "Enables Game Mode: Windows prioritizes the game and postpones background work."
+
+[tweak.gaming.game_dvr_off]
+name = "Disable Game DVR"
+desc = "Background gameplay recording stops wasting GPU and disk."
+
+[tweak.gaming.gamebar_tips_off]
+name = "Quiet Game Bar"
+desc = "Hides the Game Bar startup panel and opening it with the Xbox button."
+
+[tweak.gaming.hags]
+name = "Hardware-accelerated GPU scheduling"
+desc = "Enables HAGS: the GPU manages its own memory. Lowers latency on modern GPUs."
+
+[tweak.gaming.mmcss_games]
+name = "MMCSS game priority"
+desc = "High CPU and I/O priority for games, less reserve for background tasks."
+
+[tweak.gaming.mouse_accel_off]
+name = "Raw mouse (no acceleration)"
+desc = "Disables “Enhance pointer precision”: linear movement, the way aiming needs it."
+
+[tweak.gaming.sticky_keys_off]
+name = "No Sticky Keys popup"
+desc = "Spamming Shift mid-game no longer opens the Sticky/Filter Keys dialog."
+
+[tweak.gaming.fse_off]
+name = "Disable fullscreen optimizations"
+desc = "Exclusive-fullscreen games run the classic way. Helps some older games."
+
+[tweak.gaming.windowed_optimizations]
+name = "Optimizations for windowed games"
+desc = "Modern flip presentation for DX10/11 windowed games: lower latency, Auto HDR and VRR."
+
+[tweak.gaming.dynamic_tick_off]
+name = "Disable dynamic tick"
+desc = "The system timer ticks evenly. May reduce latency, slightly increases power draw."
+
+[tweak.gaming.global_timer_resolution]
+name = "Global timer resolution"
+desc = "Restores the old behavior: one app's high-resolution timer request applies system-wide."
+
+# ---------------------------------------------------------------- Power
+[tweak.power.ultimate_plan]
+name = "Ultimate Performance plan"
+desc = "Creates and activates the hidden Ultimate Performance plan. Drains laptop batteries much faster."
+
+[tweak.power.throttling_off]
+name = "Disable Power Throttling"
+desc = "Windows stops slowing down background processes to save energy."
+
+[tweak.power.usb_suspend_off]
+name = "USB never sleeps"
+desc = "Disables USB selective suspend: mice, keyboards and audio interfaces stop dropping out."
+
+[tweak.power.pcie_aspm_off]
+name = "PCIe without power saving"
+desc = "Disables PCI Express link state power management (plugged in): fewer micro-stalls on GPU and NVMe."
+
+[tweak.power.cpu_min_100]
+name = "CPU always at 100%"
+desc = "Minimum processor state 100% (plugged in). Instant response, more heat."
+
+[tweak.power.core_parking_off]
+name = "Disable core parking"
+desc = "All cores stay active (plugged in). No wake-up delay for parked cores."
+
+[tweak.power.disk_never_sleep]
+name = "Disks never sleep"
+desc = "Disables turning off disks after idle (plugged in). No HDD spin-up pauses."
+
+# ---------------------------------------------------------------- Privacy
+[tweak.privacy.telemetry]
+name = "Minimal telemetry"
+desc = "Diagnostic data policy at the lowest level, limited log collection."
+
+[tweak.privacy.diagtrack_off]
+name = "Disable telemetry services"
+desc = "Stops Connected User Experiences and Telemetry (DiagTrack) and WAP Push."
+
+[tweak.privacy.advertising_id]
+name = "Disable advertising ID"
+desc = "Apps no longer get an ID for personalized ads."
+
+[tweak.privacy.tailored_experiences]
+name = "No tailored experiences"
+desc = "Microsoft doesn't use diagnostic data for tips and ads."
+
+[tweak.privacy.activity_history]
+name = "Disable activity history"
+desc = "Windows stops collecting and uploading the history of apps and documents you open."
+
+[tweak.privacy.web_search_off]
+name = "Search without Bing"
+desc = "Start search looks only on your PC, without Bing web results and suggestions."
+
+[tweak.privacy.copilot_off]
+name = "Disable Copilot"
+desc = "Turns off Windows Copilot and removes its button."
+
+[tweak.privacy.recall_off]
+name = "Disable Recall"
+desc = "Stops Windows from taking and analyzing screen snapshots (Windows 11 24H2)."
+
+[tweak.privacy.feedback_off]
+name = "No feedback requests"
+desc = "Windows stops asking for feedback and showing Feedback Hub notifications."
+
+[tweak.privacy.location_off]
+name = "Disable location"
+desc = "Blocks location access system-wide. Weather and Maps can't detect your city."
+
+[tweak.privacy.typing_data_off]
+name = "Don't collect input data"
+desc = "Stops sending typing and inking statistics."
+
+[tweak.privacy.telemetry_tasks]
+name = "Disable telemetry tasks"
+desc = "Disables scheduled tasks: Compatibility Appraiser, CEIP, disk diagnostics collector and more."
+
+[tweak.privacy.error_reporting_off]
+name = "Disable error reporting"
+desc = "Crash reports are no longer generated or sent to Microsoft."
+
+[tweak.privacy.app_launch_tracking_off]
+name = "Don't track app launches"
+desc = "Windows forgets what you launch. The “Most used” list in Start disappears."
+
+[tweak.privacy.suggestions_off]
+name = "No ads and silent installs"
+desc = "Disables “suggestions”, Start ads and silent installation of promoted apps."
+
+[tweak.privacy.cloud_clipboard_off]
+name = "Disable cloud clipboard"
+desc = "The clipboard is not synced across devices via the cloud."
+
+[tweak.privacy.dev_telemetry_off]
+name = "No PowerShell and .NET telemetry"
+desc = "Sets POWERSHELL_TELEMETRY_OPTOUT and DOTNET_CLI_TELEMETRY_OPTOUT."
+
+[tweak.privacy.defender_samples_off]
+name = "Defender keeps files local"
+desc = "Defender stops uploading suspicious file samples. Cloud protection gets weaker."
+
+# ---------------------------------------------------------------- Network
+[tweak.network.throttling_off]
+name = "No network throttling"
+desc = "Removes packet throttling while multimedia is playing."
+
+[tweak.network.nagle_off]
+name = "Disable Nagle's algorithm"
+desc = "Packets are sent immediately without coalescing. May lower ping in some online games."
+
+[tweak.network.delivery_p2p_off]
+name = "Updates without P2P"
+desc = "Windows stops sharing and downloading updates from other computers."
+
+[tweak.network.ndu_off]
+name = "Disable traffic monitor (NDU)"
+desc = "Disables the data-usage driver known for memory leaks. Network usage statistics disappear."
+
+[tweak.network.llmnr_off]
+name = "Disable LLMNR"
+desc = "Disables a legacy multicast name protocol: less broadcast noise and fewer risks on public networks."
+
+[tweak.network.auto_doh]
+name = "Automatic DNS over HTTPS"
+desc = "Encrypts DNS queries when your DNS server supports it."
+
+# ---------------------------------------------------------------- Interface
+[tweak.interface.classic_context_menu]
+name = "Classic context menu"
+desc = "The full right-click menu right away, no “Show more options”."
+
+[tweak.interface.taskbar_left]
+name = "Left-aligned taskbar"
+desc = "Taskbar buttons and Start sit on the left, like Windows 10."
+
+[tweak.interface.file_extensions]
+name = "Show file extensions"
+desc = "You can see that “photo.jpg.exe” is a program. Good for security."
+
+[tweak.interface.hidden_files]
+name = "Show hidden files"
+desc = "Explorer shows hidden files and folders."
+
+[tweak.interface.widgets_off]
+name = "Disable Widgets"
+desc = "Removes the news and weather board together with its background processes."
+
+[tweak.interface.chat_icon_off]
+name = "Hide Chat button"
+desc = "Hides the Teams/Chat button on the taskbar."
+
+[tweak.interface.task_view_off]
+name = "Hide Task View"
+desc = "Hides the virtual desktops button (Win+Tab keeps working)."
+
+[tweak.interface.search_icon_only]
+name = "Search as an icon"
+desc = "A compact icon instead of the wide search box on the taskbar."
+
+[tweak.interface.start_recommendations_off]
+name = "Start without recommendations"
+desc = "Removes tips, ads and account notifications from Start."
+
+[tweak.interface.open_this_pc]
+name = "Explorer opens “This PC”"
+desc = "Explorer starts with your drives instead of “Home”."
+
+[tweak.interface.dark_mode]
+name = "Windows dark mode"
+desc = "Dark theme for the system and apps."
+
+[tweak.interface.transparency_off]
+name = "Disable transparency"
+desc = "Removes acrylic and transparency effects. Slightly less GPU work."
+
+[tweak.interface.end_task]
+name = "“End task” on the taskbar"
+desc = "Adds a force-quit item to an app's taskbar menu."
+
+[tweak.interface.verbose_status]
+name = "Verbose boot messages"
+desc = "Shows what exactly Windows is doing during sign-in and shutdown."
+
+[tweak.interface.lockscreen_tips_off]
+name = "Lock screen without tips"
+desc = "Removes “fun facts” and ads from the lock screen."
+
+[tweak.interface.clock_seconds]
+name = "Seconds in the clock"
+desc = "The taskbar clock shows seconds."
+
+[tweak.interface.compact_explorer]
+name = "Compact Explorer"
+desc = "Reduces spacing between items in Explorer."
+
+[tweak.interface.no_shortcut_suffix]
+name = "Shortcuts without “ - Shortcut”"
+desc = "New shortcuts are created without the “ - Shortcut” suffix."
+
+# ---------------------------------------------------------------- Services
+[tweak.services.fax]
+name = "Fax"
+desc = "The fax service. Hardly anyone needs it."
+
+[tweak.services.retail_demo]
+name = "Retail demo"
+desc = "Showroom mode service for electronics stores."
+
+[tweak.services.maps]
+name = "Downloaded Maps Manager"
+desc = "Background updates of offline maps."
+
+[tweak.services.wallet]
+name = "Wallet"
+desc = "The Microsoft Wallet service."
+
+[tweak.services.parental_controls]
+name = "Parental controls"
+desc = "Family safety service. Keep it if you use it."
+
+[tweak.services.wmp_network]
+name = "Windows Media Player network sharing"
+desc = "Shares your media library over the network."
+
+[tweak.services.diag_hub]
+name = "Diagnostics collector"
+desc = "Diagnostics Hub Standard Collector (developers only)."
+
+[tweak.services.print_spooler]
+name = "Print Spooler"
+desc = "Disable if you have no printer. Also closes PrintNightmare-class holes."
+
+[tweak.services.xbox]
+name = "Xbox Live services"
+desc = "Xbox sign-in, saves and networking. Keep them if you play via Game Pass/Xbox."
+
+[tweak.services.phone]
+name = "Phone service"
+desc = "Telephony and SMS via linked devices."
+
+[tweak.services.geolocation]
+name = "Geolocation service"
+desc = "Location detection. Maps and Weather won't find you."
+
+# ---------------------------------------------------------------- Apps
+[tweak.apps.bing_news]
+name = "Remove News"
+desc = "The Microsoft News app (Microsoft.BingNews)."
+
+[tweak.apps.bing_weather]
+name = "Remove Weather"
+desc = "The MSN Weather app (Microsoft.BingWeather)."
+
+[tweak.apps.bing_search]
+name = "Remove Bing Search"
+desc = "The Bing web search component (Microsoft.BingSearch)."
+
+[tweak.apps.get_help]
+name = "Remove Get Help"
+desc = "The Get Help app (Microsoft.GetHelp)."
+
+[tweak.apps.tips]
+name = "Remove Tips"
+desc = "The Tips app (Microsoft.Getstarted)."
+
+[tweak.apps.solitaire]
+name = "Remove Solitaire Collection"
+desc = "Solitaire with ads (Microsoft.MicrosoftSolitaireCollection)."
+
+[tweak.apps.feedback_hub]
+name = "Remove Feedback Hub"
+desc = "Feedback Hub (Microsoft.WindowsFeedbackHub)."
+
+[tweak.apps.office_hub]
+name = "Remove Microsoft 365 (Office) hub"
+desc = "The Office storefront app (Microsoft.MicrosoftOfficeHub). Office itself is untouched."
+
+[tweak.apps.clipchamp]
+name = "Remove Clipchamp"
+desc = "The Clipchamp video editor."
+
+[tweak.apps.power_automate]
+name = "Remove Power Automate"
+desc = "Power Automate Desktop."
+
+[tweak.apps.cortana]
+name = "Remove Cortana"
+desc = "The retired voice assistant."
+
+[tweak.apps.people]
+name = "Remove People"
+desc = "The Microsoft.People contacts app."
+
+[tweak.apps.todo]
+name = "Remove Microsoft To Do"
+desc = "Microsoft To Do lists."
+
+[tweak.apps.maps]
+name = "Remove Maps"
+desc = "The Windows Maps app."
+
+[tweak.apps.movies]
+name = "Remove Movies & TV"
+desc = "The Movies & TV player (Microsoft.ZuneVideo)."
+
+[tweak.apps.teams]
+name = "Remove Teams"
+desc = "Microsoft Teams (personal and work client)."
+
+[tweak.apps.outlook_new]
+name = "Remove new Outlook"
+desc = "The Outlook for Windows app."
+
+[tweak.apps.phone_link]
+name = "Remove Phone Link"
+desc = "Phone Link (Microsoft.YourPhone)."
+
+[tweak.apps.quick_assist]
+name = "Remove Quick Assist"
+desc = "Quick Assist remote access. Often abused by scammers."
+
+[tweak.apps.dev_home]
+name = "Remove Dev Home"
+desc = "The Dev Home developer dashboard."
+
+[tweak.apps.family]
+name = "Remove Microsoft Family"
+desc = "The family safety app."
+
+[tweak.apps.copilot_app]
+name = "Remove the Copilot app"
+desc = "The standalone Microsoft Copilot app."
+
+[tweak.apps.sound_recorder]
+name = "Remove Sound Recorder"
+desc = "The Sound Recorder app."
+
+[tweak.apps.alarms]
+name = "Remove Clock"
+desc = "Alarms, timer and stopwatch."
+
+[tweak.apps.sticky_notes]
+name = "Remove Sticky Notes"
+desc = "Sticky Notes. Notes stored in the cloud are kept."
+
+[tweak.apps.xbox_apps]
+name = "Remove Xbox apps"
+desc = "Xbox app, Xbox TCUI and speech overlay. Game Pass will stop working."
+
+[tweak.apps.onedrive]
+name = "Remove OneDrive"
+desc = "Uninstalls the OneDrive client. Cloud files and the local OneDrive folder stay."
+
+# ---------------------------------------------------------------- Updates
+[tweak.updates.no_auto_restart]
+name = "No automatic restarts"
+desc = "Windows won't restart for updates while you are signed in."
+
+[tweak.updates.no_driver_updates]
+name = "No drivers via Windows Update"
+desc = "Drivers (GPU especially) are no longer replaced automatically."
+
+[tweak.updates.defer_feature]
+name = "Defer feature updates by a year"
+desc = "New Windows versions (24H2, 25H2…) arrive after 365 days. Pro and above."
+
+[tweak.updates.defer_quality]
+name = "Defer cumulative updates by a week"
+desc = "Monthly updates arrive 7 days later — enough for bad ones to be fixed. Pro and above."
+
+[tweak.updates.store_auto_update_off]
+name = "No Store auto-updates"
+desc = "Microsoft Store apps update only manually."
+
+[tweak.updates.no_mrt]
+name = "No Malicious Software Removal Tool"
+desc = "Windows Update stops downloading the monthly MRT."
+
+[tweak.updates.no_auto_update]
+name = "Disable automatic updates"
+desc = "Windows Update no longer checks and installs on its own. Without security patches the system is vulnerable."
+
+[tweak.updates.services_off]
+name = "Disable Windows Update completely"
+desc = "Disables the update services. Updates and parts of Microsoft Store stop working."
+
+# ---------------------------------------------------------------- Danger zone
+[tweak.security.vbs_off]
+name = "Disable VBS and memory integrity"
+desc = "Turns off virtualization-based security (HVCI). +5–15% FPS in some games, weaker kernel protection."
+
+[tweak.security.mitigations_off]
+name = "Disable Spectre/Meltdown mitigations"
+desc = "Removes software fixes for CPU vulnerabilities. Slightly faster, but risky."
+
+[tweak.security.defender_realtime_off]
+name = "Disable Defender real-time protection"
+desc = "Requires Tamper Protection to be off. Windows may turn protection back on."
+
+[tweak.security.smartscreen_off]
+name = "Disable SmartScreen"
+desc = "Windows stops checking downloaded files and websites."
+
+[tweak.security.uac_silent]
+name = "Silent UAC"
+desc = "Programs get admin rights without confirmation. Very dangerous."

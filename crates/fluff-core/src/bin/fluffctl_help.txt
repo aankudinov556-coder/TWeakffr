@@ -1,0 +1,24 @@
+fluffctl — FluffOS Tuner command line
+
+USAGE:
+    fluffctl [--demo] [--lang ru|en] <command> [args]
+
+COMMANDS:
+    list [category]               list tweaks and their status
+    status <id>                   details of one tweak
+    apply <id>... [--dry-run] [--yes-dangerous]
+    revert <id>...                restore the state saved before applying
+    reset <id>...                 write stock Windows defaults
+    profiles                      list presets
+    profile <name> [--dry-run]    apply a preset
+    export <file>                 save applied tweaks to a JSON file
+    import <file> [--dry-run]     apply tweaks from a JSON file
+    clean [--scan]                disk cleanup of the default targets
+    info                          system information
+
+OPTIONS:
+    --demo        use the simulated Windows 11 (nothing is changed)
+    --lang        output language (default: en)
+
+Categories: performance gaming power privacy network interface services apps updates security
+Data folder: %LOCALAPPDATA%\FluffOS Tuner (override with FLUFFOS_TUNER_HOME)

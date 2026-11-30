@@ -1,0 +1,15 @@
+[package]
+name = "fluffos-tuner"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+fluff-core = { path = "../fluff-core" }
+eframe = { version = "0.37", default-features = false, features = ["default_fonts", "glow", "wayland", "x11", "accesskit"] }
+egui_extras = { version = "0.37", features = ["svg", "image"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+sysinfo = "0.40"
+
+[dev-dependencies]
+egui_kittest = "0.37"

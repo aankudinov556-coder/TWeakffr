@@ -1,0 +1,800 @@
+# FluffOS Tuner — русская локализация.
+# Ключи должны совпадать с en.toml (проверяется тестами).
+
+[test]
+greeting = "Привет, {name}!"
+
+[app]
+name = "FluffOS Tuner"
+tagline = "Тюнинг Windows 11 вместе с Byte"
+demo_badge = "Демо-режим: изменения симулируются"
+admin_badge = "Администратор"
+no_admin_badge = "Без прав администратора"
+restart_admin = "Перезапустить от администратора"
+
+[nav]
+section_overview = "Обзор"
+section_tweaks = "Твики"
+section_tools = "Инструменты"
+dashboard = "Главная"
+profiles = "Пресеты"
+cleanup = "Очистка"
+backups = "Резервные копии"
+journal = "Журнал"
+settings = "Настройки"
+about = "О программе"
+
+[risk]
+safe = "Безопасно"
+moderate = "Умеренно"
+dangerous = "Опасно"
+
+[status]
+applied = "Применено"
+not_applied = "Не применено"
+partial = "Частично"
+unsupported = "Недоступно"
+unknown = "Неизвестно"
+scanning = "Проверяю…"
+
+[dash]
+hello = "Привет! Я Byte."
+hello_sub = "Давай сделаем твой ПК быстрее и тише."
+score = "Оптимизация"
+score_hint = "{applied} из {total} рекомендуемых твиков"
+cpu = "Процессор"
+ram = "Память"
+disk = "Диск"
+net = "Сеть"
+gpu = "Видеокарта"
+os = "Система"
+uptime = "Время работы"
+threads = "{n} потоков"
+live = "Живой мониторинг"
+system_info = "О системе"
+quick_actions = "Быстрые действия"
+apply_recommended = "Применить рекомендуемое"
+restore_point = "Точка восстановления"
+clean_disk = "Очистить диск"
+applied_total = "Применено твиков"
+backups_total = "Резервных копий"
+down = "Приём"
+up = "Отдача"
+used_of = "{used} из {total}"
+
+[tweaks]
+search = "Поиск твиков…"
+details = "Подробнее"
+technical = "Что именно меняется"
+revert = "Откатить"
+reset = "Сбросить к стандарту Windows"
+reboot = "Нужна перезагрузка"
+explorer = "Нужен перезапуск Проводника"
+admin = "Нужны права администратора"
+irreversible = "Необратимо"
+pending = "Изменений: {n}"
+apply = "Применить"
+discard = "Отмена"
+enable_safe = "Отметить безопасные"
+nothing_found = "Ничего не найдено. Попробуй другой запрос."
+count = "{applied} из {total} применено"
+has_backup = "Есть резервная копия"
+min_build = "Нужна сборка {build} или новее"
+search_results = "Результаты поиска"
+
+[danger]
+title = "Опасная зона"
+banner = "Эти твики снижают защиту системы. Включай их только если точно понимаешь, зачем."
+confirm_title = "Точно включить?"
+confirm_text = "«{name}» снижает безопасность Windows. Изменение можно откатить, но пока оно активно, ПК защищён хуже."
+confirm_check = "Я понимаю риски и знаю, как откатить изменения"
+confirm = "Включить"
+cancel = "Отмена"
+
+[profiles]
+title = "Пресеты"
+subtitle = "Готовые наборы твиков. Опасные твики в пресеты не входят никогда."
+will_change = "Будет изменено: {n}"
+already = "Уже применено: {n}"
+apply = "Применить пресет"
+preview = "Посмотреть список"
+irreversible_note = "Содержит удаление приложений — это необратимо."
+done = "Всё уже применено"
+
+[cleanup]
+title = "Очистка диска"
+subtitle = "Удаляю временные файлы и кэши. Заблокированные файлы пропускаются."
+scan = "Сканировать"
+scanning = "Сканирую…"
+clean = "Очистить выбранное"
+cleaning = "Чищу…"
+found = "Найдено: {size}"
+freed = "Освобождено: {size}"
+files = "{n} файлов"
+recycle = "Очистить корзину"
+not_scanned = "Нажми «Сканировать», чтобы узнать, сколько места можно освободить."
+
+[backups]
+title = "Резервные копии"
+subtitle = "Перед каждым изменением я запоминаю исходное состояние. Откат возвращает всё как было."
+empty = "Пока пусто — ни один твик не применён."
+created = "Сохранено {date}"
+revert_all = "Откатить всё"
+export = "Экспорт настроек"
+import = "Импорт настроек"
+create_point = "Создать точку восстановления"
+point_hint = "Точка восстановления Windows — дополнительная страховка на уровне системы."
+export_done = "Сохранено в {path}"
+import_done = "Импортировано твиков: {n}"
+import_failed = "Не удалось импортировать: {err}"
+
+[journal]
+title = "Журнал"
+empty = "Журнал пуст."
+clear = "Очистить журнал"
+applied = "Применено"
+reverted = "Откат"
+reset = "Сброс"
+failed = "Ошибка"
+cleanup = "Очистка"
+restore_point = "Точка восстановления"
+info = "Инфо"
+
+[settings]
+title = "Настройки"
+language = "Язык"
+theme = "Тема"
+theme_system = "Как в Windows"
+theme_dark = "Тёмная"
+theme_light = "Светлая"
+animations = "Анимации интерфейса"
+animations_hint = "Выключи, если нужен минимум движения."
+mascot = "Показывать Byte"
+restore_point = "Создавать точку восстановления перед применением"
+danger_zone = "Показывать «Опасную зону» в меню"
+scale = "Масштаб интерфейса"
+data_folder = "Папка данных"
+open_folder = "Открыть папку"
+mascot_folder = "Свои картинки маскота: положи PNG в папку mascot"
+
+[about]
+title = "О программе"
+version = "Версия {v}"
+text = "FluffOS Tuner — открытый твикер для Windows 11. Каждое изменение обратимо: перед применением сохраняется исходное состояние, а для каждого твика известны стандартные значения Windows."
+mascot = "Маскот Byte — девушка-протоген с аметистовым визором."
+fonts = "Шрифты: Comfortaa, Manrope, JetBrains Mono (SIL OFL 1.1)."
+license = "Лицензия MIT"
+
+[toast]
+applied = "Применено: {n}"
+reverted = "Откачено: {n}"
+failed = "Не получилось: {err}"
+reboot = "Перезагрузи ПК, чтобы изменения вступили в силу"
+explorer = "Перезапусти Проводник, чтобы увидеть изменения"
+restart_explorer = "Перезапустить Проводник"
+point_created = "Точка восстановления создана"
+point_failed = "Точку восстановления создать не удалось: {err}"
+needs_admin = "Нужны права администратора"
+cleaned = "Освобождено {size}"
+
+[mascot]
+tip_1 = "Совет: перед экспериментами загляни в «Резервные копии» — там всё можно откатить."
+tip_2 = "Совет: пресет «Рекомендуемое» безопасен для любого ПК."
+tip_3 = "Совет: твики с пометкой ⟲ требуют перезагрузки."
+tip_4 = "Совет: Ctrl+F — быстрый поиск по всем твикам."
+working = "Работаю…"
+success = "Готово! ✦"
+error = "Ой… что-то пошло не так."
+warning = "Осторожно, это опасный твик!"
+heavy = "Ух, процессор горячий!"
+sleepy = "Zzz…"
+
+[cat.performance]
+name = "Производительность"
+desc = "Отзывчивость системы, файловая система, память и фоновые службы."
+
+[cat.gaming]
+name = "Игры"
+desc = "Игровой режим, приоритеты, мышь без акселерации и низкие задержки."
+
+[cat.power]
+name = "Питание"
+desc = "Схема питания, троттлинг, парковка ядер и энергосбережение устройств."
+
+[cat.privacy]
+name = "Приватность"
+desc = "Телеметрия, реклама, Copilot, Recall и сбор данных."
+
+[cat.network]
+name = "Сеть"
+desc = "Задержки, троттлинг сети, P2P-обновления и DNS."
+
+[cat.interface]
+name = "Интерфейс"
+desc = "Проводник, панель задач, меню «Пуск» и внешний вид."
+
+[cat.services]
+name = "Службы"
+desc = "Отключение служб, которые большинству не нужны."
+
+[cat.apps]
+name = "Приложения"
+desc = "Удаление предустановленных приложений. Вернуть можно только из Microsoft Store."
+
+[cat.updates]
+name = "Обновления"
+desc = "Контроль над Windows Update: перезагрузки, драйверы, отсрочка."
+
+[cat.security]
+name = "Опасная зона"
+desc = "Отключение защитных механизмов ради производительности. Только для опытных."
+
+[profile.recommended]
+name = "Рекомендуемое"
+desc = "Безопасный набор для любого ПК: меньше телеметрии, быстрее отклик."
+
+[profile.gaming]
+name = "Игровой"
+desc = "Максимум FPS и минимум задержек: питание, таймеры, сеть, игровые настройки."
+
+[profile.privacy]
+name = "Приватность"
+desc = "Отключает телеметрию, рекламу, Copilot, Recall и сбор данных."
+
+[profile.laptop]
+name = "Ноутбук"
+desc = "Отзывчивость и приватность без вреда для батареи."
+
+[profile.debloat]
+name = "Чистка от мусора"
+desc = "Удаляет рекламные и ненужные приложения и подсказки."
+
+[profile.maximum]
+name = "Максимум"
+desc = "Все безопасные и умеренные обратимые твики разом."
+
+[clean.user_temp]
+name = "Временные файлы пользователя"
+desc = "Папка %TEMP%."
+
+[clean.windows_temp]
+name = "Временные файлы Windows"
+desc = "C:\\Windows\\Temp."
+
+[clean.update_cache]
+name = "Кэш Windows Update"
+desc = "Скачанные установщики обновлений."
+
+[clean.delivery_optimization]
+name = "Кэш оптимизации доставки"
+desc = "Файлы обновлений для раздачи другим ПК."
+
+[clean.thumbnails]
+name = "Кэш эскизов"
+desc = "Пересоздастся автоматически."
+
+[clean.shader_cache]
+name = "Кэш шейдеров"
+desc = "DirectX, NVIDIA, AMD, Intel. Первый запуск игр может быть дольше."
+
+[clean.crash_dumps]
+name = "Дампы сбоев и отчёты об ошибках"
+desc = "Минидампы и отчёты Windows Error Reporting."
+
+[clean.logs]
+name = "Журналы установки"
+desc = "Логи CBS и Panther."
+
+# ---------------------------------------------------------------- Производительность
+[tweak.performance.menu_show_delay]
+name = "Мгновенные меню"
+desc = "Убирает задержку 400 мс перед раскрытием вложенных меню."
+
+[tweak.performance.startup_delay]
+name = "Без задержки автозагрузки"
+desc = "Программы из автозагрузки стартуют сразу, а не через ~10 секунд после входа."
+
+[tweak.performance.priority_separation]
+name = "Приоритет активного окна"
+desc = "Короткие кванты и тройной буст процессорного времени для окна на переднем плане (Win32PrioritySeparation = 0x26)."
+
+[tweak.performance.reduce_animations]
+name = "Меньше анимаций"
+desc = "Отключает анимацию окон, панели задач и Aero Peek. Интерфейс ощущается резче."
+
+[tweak.performance.fast_startup_off]
+name = "Отключить быстрый запуск"
+desc = "Каждое выключение становится полноценным: меньше глюков драйверов и обновлений."
+
+[tweak.performance.hibernation_off]
+name = "Отключить гибернацию"
+desc = "Удаляет hiberfil.sys (освобождает несколько ГБ). Гибернация и быстрый запуск станут недоступны."
+
+[tweak.performance.paging_executive]
+name = "Ядро всегда в RAM"
+desc = "Запрещает выгружать драйверы и ядро в файл подкачки. Имеет смысл при 16 ГБ RAM и больше."
+
+[tweak.performance.ntfs_last_access]
+name = "NTFS: без меток последнего доступа"
+desc = "NTFS не обновляет время доступа при каждом чтении файла — меньше лишних записей на диск."
+
+[tweak.performance.ntfs_8dot3]
+name = "NTFS: без коротких имён 8.3"
+desc = "Отключает создание DOS-имён для новых файлов. Ускоряет работу с большими папками."
+
+[tweak.performance.memory_compression_off]
+name = "Отключить сжатие памяти"
+desc = "Экономит процессорное время на ПК с большим объёмом RAM (32 ГБ+). При малом объёме памяти не включай."
+
+[tweak.performance.sysmain_off]
+name = "Отключить SysMain (Superfetch)"
+desc = "Убирает фоновую предзагрузку программ. На SSD почти не влияет на скорость запуска, зато снижает фоновую нагрузку."
+
+[tweak.performance.search_indexing_off]
+name = "Отключить индексирование поиска"
+desc = "Служба Windows Search перестаёт индексировать диски. Поиск в «Пуске» по файлам станет медленнее."
+
+[tweak.performance.background_apps_off]
+name = "Запретить фоновые приложения"
+desc = "Приложения из Store не работают в фоне. Уведомления от них могут перестать приходить."
+
+[tweak.performance.fast_shutdown]
+name = "Быстрое завершение служб"
+desc = "Службам даётся 2 секунды вместо 5 на остановку при выключении ПК."
+
+[tweak.performance.auto_end_tasks]
+name = "Автозакрытие зависших программ"
+desc = "При выключении зависшие программы закрываются автоматически. Несохранённые данные в них будут потеряны."
+
+# ---------------------------------------------------------------- Игры
+[tweak.gaming.game_mode]
+name = "Игровой режим"
+desc = "Включает Game Mode: Windows отдаёт игре приоритет и откладывает фоновые задачи."
+
+[tweak.gaming.game_dvr_off]
+name = "Отключить Game DVR"
+desc = "Фоновая запись игрового процесса больше не тратит ресурсы GPU и диска."
+
+[tweak.gaming.gamebar_tips_off]
+name = "Game Bar без подсказок"
+desc = "Убирает стартовую панель Game Bar и открытие по кнопке Xbox на геймпаде."
+
+[tweak.gaming.hags]
+name = "Аппаратное планирование GPU"
+desc = "Включает HAGS: видеокарта сама управляет своей памятью. Снижает задержки на современных GPU."
+
+[tweak.gaming.mmcss_games]
+name = "Приоритет игр в MMCSS"
+desc = "Высокий приоритет процессора и ввода-вывода для игр, меньше резерва для фоновых задач."
+
+[tweak.gaming.mouse_accel_off]
+name = "Мышь без акселерации"
+desc = "Отключает «Повышенную точность указателя»: движение курсора линейно, как нужно для прицеливания."
+
+[tweak.gaming.sticky_keys_off]
+name = "Без залипания клавиш"
+desc = "Окно залипания/фильтрации клавиш больше не всплывает от многократного Shift посреди игры."
+
+[tweak.gaming.fse_off]
+name = "Отключить оптимизацию полноэкранного режима"
+desc = "Игры в эксклюзивном полноэкранном режиме работают по-старому. Помогает в некоторых старых играх."
+
+[tweak.gaming.windowed_optimizations]
+name = "Оптимизация оконных игр"
+desc = "Современная модель вывода для DirectX 10/11 игр в окне: ниже задержка, работает Auto HDR и VRR."
+
+[tweak.gaming.dynamic_tick_off]
+name = "Отключить динамический тик"
+desc = "Системный таймер тикает равномерно. Может снизить задержки, но слегка увеличивает энергопотребление."
+
+[tweak.gaming.global_timer_resolution]
+name = "Глобальное разрешение таймера"
+desc = "Возвращает старое поведение: запрос точного таймера одной программой действует на всю систему."
+
+# ---------------------------------------------------------------- Питание
+[tweak.power.ultimate_plan]
+name = "Схема «Максимальная производительность»"
+desc = "Создаёт и включает скрытую схему Ultimate Performance. На ноутбуках сильно сокращает время работы от батареи."
+
+[tweak.power.throttling_off]
+name = "Отключить Power Throttling"
+desc = "Windows не замедляет фоновые процессы ради экономии энергии."
+
+[tweak.power.usb_suspend_off]
+name = "USB без засыпания"
+desc = "Отключает выборочную приостановку USB: мышь, клавиатура и звуковые карты не «отваливаются»."
+
+[tweak.power.pcie_aspm_off]
+name = "PCIe без энергосбережения"
+desc = "Отключает управление питанием канала PCI Express (от сети): меньше микрозадержек у GPU и NVMe."
+
+[tweak.power.cpu_min_100]
+name = "Процессор всегда на 100%"
+desc = "Минимальное состояние процессора 100% (от сети). Мгновенный отклик, но выше нагрев."
+
+[tweak.power.core_parking_off]
+name = "Отключить парковку ядер"
+desc = "Все ядра всегда активны (от сети). Убирает задержку на «пробуждение» ядер."
+
+[tweak.power.disk_never_sleep]
+name = "Диски не засыпают"
+desc = "Отключает остановку дисков по таймеру (от сети). Нет пауз при обращении к HDD."
+
+# ---------------------------------------------------------------- Приватность
+[tweak.privacy.telemetry]
+name = "Минимум телеметрии"
+desc = "Политика диагностических данных на минимальном уровне, ограничен сбор логов."
+
+[tweak.privacy.diagtrack_off]
+name = "Отключить службы телеметрии"
+desc = "Останавливает «Функциональные возможности для подключённых пользователей» (DiagTrack) и WAP Push."
+
+[tweak.privacy.advertising_id]
+name = "Отключить рекламный ID"
+desc = "Приложения не получают идентификатор для персонализированной рекламы."
+
+[tweak.privacy.tailored_experiences]
+name = "Без персональных «рекомендаций»"
+desc = "Microsoft не использует диагностические данные для советов и рекламы."
+
+[tweak.privacy.activity_history]
+name = "Отключить историю действий"
+desc = "Windows не собирает и не отправляет историю запускаемых приложений и документов."
+
+[tweak.privacy.web_search_off]
+name = "Поиск без Bing"
+desc = "Поиск в «Пуске» ищет только на ПК, без веб-результатов и подсказок Bing."
+
+[tweak.privacy.copilot_off]
+name = "Отключить Copilot"
+desc = "Отключает Windows Copilot и убирает его кнопку."
+
+[tweak.privacy.recall_off]
+name = "Отключить Recall"
+desc = "Запрещает Windows делать и анализировать снимки экрана (Windows 11 24H2)."
+
+[tweak.privacy.feedback_off]
+name = "Без запросов отзывов"
+desc = "Windows перестаёт спрашивать мнение и показывать уведомления центра отзывов."
+
+[tweak.privacy.location_off]
+name = "Отключить определение местоположения"
+desc = "Запрещает доступ к геолокации для всей системы. Погода и карты не смогут определить город."
+
+[tweak.privacy.typing_data_off]
+name = "Не собирать данные ввода"
+desc = "Отключает отправку статистики набора текста и рукописного ввода."
+
+[tweak.privacy.telemetry_tasks]
+name = "Отключить задачи телеметрии"
+desc = "Отключает задания планировщика: Compatibility Appraiser, CEIP, сбор диагностики дисков и др."
+
+[tweak.privacy.error_reporting_off]
+name = "Отключить отчёты об ошибках"
+desc = "Отчёты о сбоях программ больше не формируются и не отправляются в Microsoft."
+
+[tweak.privacy.app_launch_tracking_off]
+name = "Не отслеживать запуск программ"
+desc = "Windows не запоминает, что ты запускаешь. Список «Часто используемые» в «Пуске» пропадёт."
+
+[tweak.privacy.suggestions_off]
+name = "Без рекламы и автоустановки"
+desc = "Отключает «советы», рекламу в «Пуске» и тихую установку продвигаемых приложений."
+
+[tweak.privacy.cloud_clipboard_off]
+name = "Отключить облачный буфер обмена"
+desc = "Буфер обмена не синхронизируется между устройствами через облако."
+
+[tweak.privacy.dev_telemetry_off]
+name = "Без телеметрии PowerShell и .NET"
+desc = "Устанавливает переменные POWERSHELL_TELEMETRY_OPTOUT и DOTNET_CLI_TELEMETRY_OPTOUT."
+
+[tweak.privacy.defender_samples_off]
+name = "Defender не отправляет файлы"
+desc = "Защитник не отправляет образцы подозрительных файлов в Microsoft. Облачная защита станет слабее."
+
+# ---------------------------------------------------------------- Сеть
+[tweak.network.throttling_off]
+name = "Без троттлинга сети"
+desc = "Отключает ограничение сетевых пакетов при воспроизведении мультимедиа."
+
+[tweak.network.nagle_off]
+name = "Отключить алгоритм Нейгла"
+desc = "Пакеты отправляются сразу, без склейки. Может снизить пинг в некоторых онлайн-играх."
+
+[tweak.network.delivery_p2p_off]
+name = "Обновления без P2P"
+desc = "Windows не раздаёт и не качает обновления с других компьютеров."
+
+[tweak.network.ndu_off]
+name = "Отключить монитор трафика (NDU)"
+desc = "Отключает драйвер учёта трафика, известный утечками памяти. Статистика использования сети пропадёт."
+
+[tweak.network.llmnr_off]
+name = "Отключить LLMNR"
+desc = "Отключает устаревший multicast-протокол имён: меньше широковещательного шума и рисков в публичных сетях."
+
+[tweak.network.auto_doh]
+name = "Автоматический DNS over HTTPS"
+desc = "Шифрует DNS-запросы, если твой DNS-сервер это поддерживает."
+
+# ---------------------------------------------------------------- Интерфейс
+[tweak.interface.classic_context_menu]
+name = "Классическое контекстное меню"
+desc = "Полное меню правой кнопки сразу, без пункта «Показать дополнительные параметры»."
+
+[tweak.interface.taskbar_left]
+name = "Панель задач слева"
+desc = "Кнопки панели задач и «Пуск» прижаты к левому краю, как в Windows 10."
+
+[tweak.interface.file_extensions]
+name = "Показывать расширения файлов"
+desc = "Видно, что «фото.jpg.exe» — это программа. Полезно для безопасности."
+
+[tweak.interface.hidden_files]
+name = "Показывать скрытые файлы"
+desc = "Проводник показывает скрытые файлы и папки."
+
+[tweak.interface.widgets_off]
+name = "Отключить виджеты"
+desc = "Убирает панель новостей и погоды вместе с её фоновыми процессами."
+
+[tweak.interface.chat_icon_off]
+name = "Убрать кнопку чата"
+desc = "Скрывает кнопку Teams/чата на панели задач."
+
+[tweak.interface.task_view_off]
+name = "Убрать «Представление задач»"
+desc = "Скрывает кнопку виртуальных рабочих столов (Win+Tab продолжит работать)."
+
+[tweak.interface.search_icon_only]
+name = "Поиск — только значок"
+desc = "Вместо широкой строки поиска на панели задач остаётся компактная иконка."
+
+[tweak.interface.start_recommendations_off]
+name = "«Пуск» без рекомендаций"
+desc = "Убирает советы, рекламу и уведомления аккаунта из меню «Пуск»."
+
+[tweak.interface.open_this_pc]
+name = "Проводник открывает «Этот компьютер»"
+desc = "Проводник стартует с дисками, а не с «Главной»."
+
+[tweak.interface.dark_mode]
+name = "Тёмная тема Windows"
+desc = "Тёмное оформление для системы и приложений."
+
+[tweak.interface.transparency_off]
+name = "Отключить прозрачность"
+desc = "Убирает эффект акрила и прозрачности. Чуть меньше нагрузка на GPU."
+
+[tweak.interface.end_task]
+name = "«Завершить задачу» на панели задач"
+desc = "Добавляет пункт принудительного завершения программы в меню её значка на панели задач."
+
+[tweak.interface.verbose_status]
+name = "Подробные сообщения при загрузке"
+desc = "Показывает, что именно Windows делает при входе и выключении."
+
+[tweak.interface.lockscreen_tips_off]
+name = "Экран блокировки без советов"
+desc = "Убирает «интересные факты» и рекламу с экрана блокировки."
+
+[tweak.interface.clock_seconds]
+name = "Секунды в часах"
+desc = "Часы на панели задач показывают секунды."
+
+[tweak.interface.compact_explorer]
+name = "Компактный Проводник"
+desc = "Уменьшает отступы между элементами в Проводнике."
+
+[tweak.interface.no_shortcut_suffix]
+name = "Ярлыки без « — ярлык»"
+desc = "Новые ярлыки создаются без приписки « — ярлык» в имени."
+
+# ---------------------------------------------------------------- Службы
+[tweak.services.fax]
+name = "Факс"
+desc = "Служба факсов. Почти никому не нужна."
+
+[tweak.services.retail_demo]
+name = "Демо-режим магазина"
+desc = "Служба витринного режима для магазинов электроники."
+
+[tweak.services.maps]
+name = "Диспетчер скачанных карт"
+desc = "Фоновое обновление офлайн-карт."
+
+[tweak.services.wallet]
+name = "Кошелёк"
+desc = "Служба Microsoft Wallet."
+
+[tweak.services.parental_controls]
+name = "Родительский контроль"
+desc = "Служба семейной безопасности. Не отключай, если она используется."
+
+[tweak.services.wmp_network]
+name = "Сетевой доступ Windows Media Player"
+desc = "Раздача медиатеки по сети."
+
+[tweak.services.diag_hub]
+name = "Сборщик диагностики"
+desc = "Служба Diagnostics Hub Standard Collector (нужна только разработчикам)."
+
+[tweak.services.print_spooler]
+name = "Диспетчер печати"
+desc = "Отключи, если у тебя нет принтера. Заодно закрывает уязвимости класса PrintNightmare."
+
+[tweak.services.xbox]
+name = "Службы Xbox Live"
+desc = "Авторизация, сохранения и сеть Xbox. Не отключай, если играешь через Game Pass/Xbox."
+
+[tweak.services.phone]
+name = "Телефонная служба"
+desc = "Телефония и SMS через связанные устройства."
+
+[tweak.services.geolocation]
+name = "Служба геолокации"
+desc = "Определение местоположения. Карты и погода не смогут найти тебя."
+
+# ---------------------------------------------------------------- Приложения
+[tweak.apps.bing_news]
+name = "Удалить «Новости»"
+desc = "Приложение Microsoft News (Microsoft.BingNews)."
+
+[tweak.apps.bing_weather]
+name = "Удалить «Погоду»"
+desc = "Приложение MSN Weather (Microsoft.BingWeather)."
+
+[tweak.apps.bing_search]
+name = "Удалить Bing Search"
+desc = "Компонент веб-поиска Bing (Microsoft.BingSearch)."
+
+[tweak.apps.get_help]
+name = "Удалить «Техническую поддержку»"
+desc = "Приложение Get Help (Microsoft.GetHelp)."
+
+[tweak.apps.tips]
+name = "Удалить «Советы»"
+desc = "Приложение Tips (Microsoft.Getstarted)."
+
+[tweak.apps.solitaire]
+name = "Удалить Solitaire Collection"
+desc = "Пасьянсы с рекламой (Microsoft.MicrosoftSolitaireCollection)."
+
+[tweak.apps.feedback_hub]
+name = "Удалить «Центр отзывов»"
+desc = "Feedback Hub (Microsoft.WindowsFeedbackHub)."
+
+[tweak.apps.office_hub]
+name = "Удалить «Microsoft 365 (Office)»"
+desc = "Приложение-витрина Office (Microsoft.MicrosoftOfficeHub). Сам Office не затрагивается."
+
+[tweak.apps.clipchamp]
+name = "Удалить Clipchamp"
+desc = "Видеоредактор Clipchamp."
+
+[tweak.apps.power_automate]
+name = "Удалить Power Automate"
+desc = "Power Automate Desktop."
+
+[tweak.apps.cortana]
+name = "Удалить Cortana"
+desc = "Устаревший голосовой помощник."
+
+[tweak.apps.people]
+name = "Удалить «Люди»"
+desc = "Приложение контактов Microsoft.People."
+
+[tweak.apps.todo]
+name = "Удалить Microsoft To Do"
+desc = "Списки задач Microsoft To Do."
+
+[tweak.apps.maps]
+name = "Удалить «Карты»"
+desc = "Приложение Windows Maps."
+
+[tweak.apps.movies]
+name = "Удалить «Кино и ТВ»"
+desc = "Видеоплеер Movies & TV (Microsoft.ZuneVideo)."
+
+[tweak.apps.teams]
+name = "Удалить Teams"
+desc = "Microsoft Teams (личный и рабочий клиент)."
+
+[tweak.apps.outlook_new]
+name = "Удалить новый Outlook"
+desc = "Приложение Outlook for Windows."
+
+[tweak.apps.phone_link]
+name = "Удалить «Связь с телефоном»"
+desc = "Phone Link (Microsoft.YourPhone)."
+
+[tweak.apps.quick_assist]
+name = "Удалить «Быструю помощь»"
+desc = "Quick Assist — удалённый доступ. Часто используется мошенниками."
+
+[tweak.apps.dev_home]
+name = "Удалить Dev Home"
+desc = "Панель для разработчиков Dev Home."
+
+[tweak.apps.family]
+name = "Удалить Microsoft Family"
+desc = "Приложение семейной безопасности."
+
+[tweak.apps.copilot_app]
+name = "Удалить приложение Copilot"
+desc = "Отдельное приложение Microsoft Copilot."
+
+[tweak.apps.sound_recorder]
+name = "Удалить «Звукозапись»"
+desc = "Приложение Sound Recorder."
+
+[tweak.apps.alarms]
+name = "Удалить «Часы»"
+desc = "Будильники, таймер и секундомер."
+
+[tweak.apps.sticky_notes]
+name = "Удалить «Записки»"
+desc = "Sticky Notes. Заметки в облаке не пропадут."
+
+[tweak.apps.xbox_apps]
+name = "Удалить приложения Xbox"
+desc = "Xbox App, Xbox TCUI и речевой оверлей. Game Pass перестанет работать."
+
+[tweak.apps.onedrive]
+name = "Удалить OneDrive"
+desc = "Удаляет клиент OneDrive. Файлы в облаке и локальная папка OneDrive останутся."
+
+# ---------------------------------------------------------------- Обновления
+[tweak.updates.no_auto_restart]
+name = "Без автоперезагрузок"
+desc = "Windows не перезагружает ПК для обновлений, пока ты в системе."
+
+[tweak.updates.no_driver_updates]
+name = "Не обновлять драйверы через Windows Update"
+desc = "Драйверы (особенно видеокарты) больше не подменяются автоматически."
+
+[tweak.updates.defer_feature]
+name = "Отложить крупные обновления на год"
+desc = "Новые версии Windows (24H2, 25H2…) придут через 365 дней. Работает в Pro и выше."
+
+[tweak.updates.defer_quality]
+name = "Отложить накопительные обновления на неделю"
+desc = "Ежемесячные обновления приходят через 7 дней — успеют исправить проблемные. Pro и выше."
+
+[tweak.updates.store_auto_update_off]
+name = "Без автообновления Store"
+desc = "Приложения Microsoft Store обновляются только вручную."
+
+[tweak.updates.no_mrt]
+name = "Без средства удаления вредоносных программ"
+desc = "Windows Update не скачивает ежемесячный MRT."
+
+[tweak.updates.no_auto_update]
+name = "Отключить автообновление"
+desc = "Windows Update не проверяет и не ставит обновления сам. Без патчей безопасности система уязвима."
+
+[tweak.updates.services_off]
+name = "Полностью отключить Windows Update"
+desc = "Отключает службы обновления. Перестанут работать обновления и часть функций Microsoft Store."
+
+# ---------------------------------------------------------------- Опасная зона
+[tweak.security.vbs_off]
+name = "Отключить VBS и целостность памяти"
+desc = "Отключает виртуализационную защиту (HVCI). Даёт +5–15% FPS в некоторых играх, но ослабляет защиту ядра."
+
+[tweak.security.mitigations_off]
+name = "Отключить защиту от Spectre/Meltdown"
+desc = "Убирает программные заплатки уязвимостей процессора. Чуть быстрее, но опасно."
+
+[tweak.security.defender_realtime_off]
+name = "Отключить защиту Defender в реальном времени"
+desc = "Требует выключенной «Защиты от подделки». Windows может включить защиту обратно."
+
+[tweak.security.smartscreen_off]
+name = "Отключить SmartScreen"
+desc = "Windows перестаёт проверять скачанные файлы и сайты."
+
+[tweak.security.uac_silent]
+name = "UAC без запросов"
+desc = "Программы получают права администратора без подтверждения. Очень опасно."

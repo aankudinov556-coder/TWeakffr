@@ -1,0 +1,10 @@
+[workspace]
+resolver = "2"
+members = ["crates/fluff-core", "crates/fluffos-tuner"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+authors = ["FluffOS Tuner contributors"]
+rust-version = "1.85"

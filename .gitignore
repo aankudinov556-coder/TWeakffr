@@ -1,0 +1,6 @@
+/target
+**/*.rs.bk
+*.pdb
+/crates/*/tests/snapshots/*.new.png
+/crates/*/tests/snapshots/*.diff.png
+/crates/*/tests/snapshots/*.old.png
