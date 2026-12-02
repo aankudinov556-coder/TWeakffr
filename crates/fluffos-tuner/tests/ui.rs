@@ -77,7 +77,8 @@ impl T {
 #[test]
 fn boots_into_dashboard_with_full_sidebar() {
     let t = app();
-    assert!(t.has("Привет! Я Byte."));
+    assert!(t.has_contains("Оптимизировано "), "the home headline states the PC");
+    assert!(!t.has_contains("Привет"), "no greeting headline");
     for cat in Category::ALL {
         let name = fluff_core::i18n::tr(Lang::Ru, &format!("cat.{}.name", cat.key())).to_owned();
         assert!(
@@ -211,8 +212,8 @@ fn danger_zone_can_be_hidden() {
 fn preset_applies_everything_it_lists() {
     let mut t = app();
     t.nav("Пресеты");
-    let n = profile_tweaks(catalog(), ProfileId::Recommended).len();
-    t.click(Role::Button, &format!("Будет изменено: {n}"));
+    let name = fluff_core::i18n::tr(Lang::Ru, "profile.recommended.name").to_owned();
+    t.click(Role::Button, &format!("Применить: {name}"));
     assert_eq!(t.app().modal, Some(Modal::Profile(ProfileId::Recommended)));
     t.click(Role::Button, "Применить пресет");
     t.steps(4);
@@ -221,7 +222,7 @@ fn preset_applies_everything_it_lists() {
     }
     let (a, total) = t.app().recommended_score();
     assert_eq!(a, total, "score must be 100%");
-    assert!(t.has("Всё уже применено"));
+    assert!(t.has("Применён"));
 }
 
 #[test]
@@ -252,7 +253,7 @@ fn search_finds_across_categories() {
     assert!(!t.has("Игровой режим"));
     t.app_mut().search = "zzzz-nothing".into();
     t.steps(3);
-    assert!(t.has("Ничего не найдено. Попробуй другой запрос."));
+    assert!(t.has("Ничего не найдено"));
     t.h.key_press(Key::Escape);
     t.steps(2);
     assert!(t.app().search.is_empty());
@@ -310,7 +311,7 @@ fn settings_toggles_work() {
 fn cleanup_scan_and_clean() {
     let mut t = app();
     t.nav("Очистка");
-    assert!(t.has("Нажми «Сканировать», чтобы узнать, сколько места можно освободить."));
+    assert!(t.has("Диск ещё не проверен"));
     t.click(Role::Button, "Сканировать");
     t.steps(3);
     assert_eq!(t.app().clean.results.len(), fluff_core::cleaner::TARGETS.len());
@@ -353,7 +354,7 @@ fn backups_page_reverts_everything() {
     t.steps(4);
     assert!(t.app().backups.is_empty());
     assert_eq!(t.engine_status("privacy.telemetry"), TweakStatus::NotApplied);
-    assert!(t.has("Пока пусто — ни один твик не применён."));
+    assert!(t.has("Пока пусто: ни один твик не применён"));
 }
 
 #[test]

@@ -1,101 +1,74 @@
-use super::{columns, fit_columns};
+//! Presets as one list: name, what it does, how much is already applied
+//! and one action per row. Only the recommended preset gets the accent.
+
 use crate::app::{Modal, TunerApp};
 use crate::icons;
-use crate::theme::{self, alpha};
+use crate::theme;
 use crate::widgets::{self, Kind};
-use egui::{Id, Sense, Ui, Vec2, vec2};
+use egui::{Frame, Id, Margin, Sense, Ui, Vec2};
 use fluff_core::profiles::{ProfileId, profile_tweaks};
 use fluff_core::{TweakStatus, catalog};
 
-pub fn show(app: &mut TunerApp, ui: &mut Ui, now: f64) {
+pub fn show(app: &mut TunerApp, ui: &mut Ui, _now: f64) {
     let p = app.palette;
-    let n = fit_columns(ui, 300.0, 3);
-    for chunk in ProfileId::ALL.chunks(n) {
-        columns(ui, chunk.len(), 12.0, |i, ui| {
-            let profile = chunk[i];
+    widgets::panel(ui, Id::unique("profiles"), &p, |ui| {
+        ui.spacing_mut().item_spacing.y = 0.0;
+        for (i, profile) in ProfileId::ALL.into_iter().enumerate() {
+            if i > 0 {
+                widgets::separator(ui, &p);
+            }
             let ids = profile_tweaks(catalog(), profile);
-            let supported: Vec<_> = ids
+            let supported: Vec<&String> = ids
                 .iter()
                 .filter(|id| app.status(id) != Some(&TweakStatus::Unsupported))
                 .collect();
             let done = supported.iter().filter(|id| app.is_applied(id)).count();
             let todo = supported.len() - done;
-            // every preset stays in the violet family
-            let color = match profile {
-                ProfileId::Gaming | ProfileId::Laptop => p.lilac,
-                ProfileId::Debloat => p.danger,
-                _ => p.accent_hi,
-            };
-            let card = widgets::card(ui, Id::unique(("profile", profile.key())), &p, true, None, |ui| {
-                ui.set_min_height(196.0);
+            let name = app.t(&format!("profile.{}.name", profile.key()));
+            Frame::new().inner_margin(Margin::symmetric(20, 16)).show(ui, |ui| {
+                ui.set_width(ui.available_width());
                 ui.horizontal(|ui| {
-                    let (r, _) = ui.allocate_exact_size(Vec2::splat(46.0), Sense::hover());
-                    ui.painter().rect(
-                        r,
-                        12.0,
-                        p.surface2,
-                        egui::Stroke::new(1.0, p.border),
-                        egui::StrokeKind::Inside,
-                    );
-                    ui.painter()
-                        .circle_filled(r.right_top() + vec2(-7.0, 7.0), 2.0, alpha(color, 0.9));
-                    icons::paint(ui, profile.icon(), r.shrink(12.0), color);
+                    let (r, _) = ui.allocate_exact_size(Vec2::splat(20.0), Sense::hover());
+                    icons::paint(ui, profile.icon(), r.shrink(2.0), p.text_faint);
+                    ui.add_space(8.0);
                     ui.vertical(|ui| {
-                        ui.label(
-                            egui::RichText::new(app.t(&format!("profile.{}.name", profile.key())))
-                                .font(theme::display(18.0))
-                                .color(p.text),
+                        ui.set_width((ui.available_width() - 240.0).max(200.0));
+                        ui.spacing_mut().item_spacing.y = 4.0;
+                        ui.label(egui::RichText::new(&name).font(theme::medium(15.0)).color(p.text));
+                        widgets::text(
+                            ui,
+                            &app.t(&format!("profile.{}.desc", profile.key())),
+                            theme::body(13.0),
+                            p.text_dim,
                         );
+                        ui.add_space(4.0);
                         ui.label(
-                            egui::RichText::new(format!(
-                                "{} · {}",
-                                ids.len(),
-                                app.t("nav.section_tweaks").to_lowercase()
+                            egui::RichText::new(app.ta(
+                                "profiles.count",
+                                &[("total", &supported.len().to_string()), ("done", &done.to_string())],
                             ))
-                            .font(theme::mono(11.5))
+                            .font(theme::body(12.0))
                             .color(p.text_faint),
                         );
                     });
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if todo == 0 {
+                            widgets::chip(ui, &p, &app.t("profiles.done"), p.success, Some("check"));
+                        } else {
+                            let kind = if profile == ProfileId::Recommended {
+                                Kind::Primary
+                            } else {
+                                Kind::Ghost
+                            };
+                            let label = app.t("profiles.apply_short");
+                            let a11y = format!("{label}: {name}");
+                            if widgets::button_a11y(ui, &label, &a11y, None, kind, app.busy.is_none(), &p).clicked() {
+                                app.modal = Some(Modal::Profile(profile));
+                            }
+                        }
+                    });
                 });
-                ui.add_space(8.0);
-                widgets::text(
-                    ui,
-                    &app.t(&format!("profile.{}.desc", profile.key())),
-                    theme::body(13.0),
-                    p.text_dim,
-                );
-                ui.add_space(10.0);
-                let (bar, _) = ui.allocate_exact_size(vec2(ui.available_width(), 10.0), Sense::hover());
-                let frac = if supported.is_empty() {
-                    0.0
-                } else {
-                    done as f32 / supported.len() as f32
-                };
-                widgets::strap_bar(ui.painter(), bar, frac, false, &p, now);
-                ui.add_space(4.0);
-                ui.label(
-                    egui::RichText::new(format!(
-                        "{} / {}",
-                        app.ta("profiles.already", &[("n", &done.to_string())]),
-                        supported.len()
-                    ))
-                    .font(theme::body(12.0))
-                    .color(p.text_faint),
-                );
-                ui.add_space(8.0);
-                if todo == 0 {
-                    widgets::chip(ui, &app.t("profiles.done"), p.success, Some("check"));
-                } else {
-                    let label = app.ta("profiles.will_change", &[("n", &todo.to_string())]);
-                    if widgets::button(ui, &label, Some("sparkle"), Kind::Primary, app.busy.is_none(), &p).clicked() {
-                        app.modal = Some(Modal::Profile(profile));
-                    }
-                }
             });
-            if card.response.clicked() && todo > 0 {
-                app.modal = Some(Modal::Profile(profile));
-            }
-        });
-        ui.add_space(12.0);
-    }
+        }
+    });
 }

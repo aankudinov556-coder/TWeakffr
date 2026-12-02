@@ -1,43 +1,11 @@
-//! Animation helpers: easings, springs and deterministic noise.
+//! Animation helpers. The app has one easing curve and one entrance
+//! (fade + a short rise); nothing loops, breathes or bounces.
 
-/// Cubic ease-out.
-pub fn ease_out(t: f32) -> f32 {
+/// The one easing curve of the app: a close fit of
+/// `cubic-bezier(0.22, 1, 0.36, 1)` (quick start, long soft landing).
+pub fn ease(t: f32) -> f32 {
     let t = t.clamp(0.0, 1.0);
-    1.0 - (1.0 - t).powi(3)
-}
-
-/// Smooth in-out.
-pub fn ease_in_out(t: f32) -> f32 {
-    let t = t.clamp(0.0, 1.0);
-    if t < 0.5 {
-        4.0 * t * t * t
-    } else {
-        1.0 - (-2.0 * t + 2.0).powi(3) / 2.0
-    }
-}
-
-/// Overshooting ease (a little "boing" — used for pops and bounces).
-pub fn ease_out_back(t: f32) -> f32 {
-    let t = t.clamp(0.0, 1.0);
-    let c1 = 1.70158;
-    let c3 = c1 + 1.0;
-    1.0 + c3 * (t - 1.0).powi(3) + c1 * (t - 1.0).powi(2)
-}
-
-/// Damped spring response to a step at t=0: starts at 0, settles at 1.
-pub fn spring(t: f32, stiffness: f32, damping: f32) -> f32 {
-    if t <= 0.0 {
-        return 0.0;
-    }
-    1.0 - (-damping * t).exp() * (stiffness * t).cos()
-}
-
-/// Damped oscillation that starts at 0 and decays (shake, wobble).
-pub fn wobble(t: f32, freq: f32, decay: f32) -> f32 {
-    if t <= 0.0 {
-        return 0.0;
-    }
-    (t * freq * std::f32::consts::TAU).sin() * (-decay * t).exp()
+    1.0 - (1.0 - t).powi(5)
 }
 
 /// Deterministic hash → 0..1 (for particles, blink timing...).
@@ -64,19 +32,17 @@ mod tests {
     use super::*;
 
     #[test]
-    fn easings_hit_endpoints() {
-        for f in [ease_out, ease_in_out, ease_out_back] {
-            assert!((f(0.0)).abs() < 1e-5);
-            assert!((f(1.0) - 1.0).abs() < 1e-5);
+    fn ease_is_monotonic_and_never_overshoots() {
+        assert!(ease(0.0).abs() < 1e-6);
+        assert!((ease(1.0) - 1.0).abs() < 1e-6);
+        let mut prev = 0.0;
+        for i in 1..=100 {
+            let v = ease(i as f32 / 100.0);
+            assert!(v >= prev && v <= 1.0, "no overshoot, no bounce");
+            prev = v;
         }
-        assert!(ease_out_back(0.7) > 1.0, "back easing overshoots");
-    }
-
-    #[test]
-    fn spring_settles() {
-        assert_eq!(spring(0.0, 20.0, 6.0), 0.0);
-        assert!((spring(3.0, 20.0, 6.0) - 1.0).abs() < 1e-3);
-        assert!(wobble(5.0, 4.0, 3.0).abs() < 1e-3);
+        // quick start, long soft landing: most of the way at 40% of the time
+        assert!(ease(0.4) > 0.9);
     }
 
     #[test]

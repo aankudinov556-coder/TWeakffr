@@ -24,7 +24,7 @@ ICONS = os.path.join(ROOT, "assets", "icons")
 
 HEAD = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" '
-    'stroke="currentColor" stroke-width="1.75" stroke-linecap="round" '
+    'stroke="currentColor" stroke-width="1.5" stroke-linecap="round" '
     'stroke-linejoin="round">'
 )
 
@@ -81,19 +81,6 @@ def rays(cx: float, cy: float, r1: float, r2: float, n: int, offset: float = 0) 
     return path("".join(parts))
 
 
-def star4(cx: float, cy: float, r: float, pinch: float = 0.18) -> str:
-    """Four-point sparkle with concave sides (quadratic curves)."""
-    k = r * pinch
-    d = (
-        f"M{f(cx)} {f(cy - r)}"
-        f"Q{f(cx + k)} {f(cy - k)} {f(cx + r)} {f(cy)}"
-        f"Q{f(cx + k)} {f(cy + k)} {f(cx)} {f(cy + r)}"
-        f"Q{f(cx - k)} {f(cy + k)} {f(cx - r)} {f(cy)}"
-        f"Q{f(cx - k)} {f(cy - k)} {f(cx)} {f(cy - r)}Z"
-    )
-    return path(d)
-
-
 def paw(cx: float, cy: float, s: float = 1.0) -> str:
     """Paw print: a soft main pad and four toe beans."""
     pad = (
@@ -128,7 +115,6 @@ ICON_SET: dict[str, list[str]] = {
         path("M10 14.5q.85-1.2 1.7 0M13.5 14.5q.85-1.2 1.7 0", stroke_width="1.4"),
         px(4.4, 13.2, 2.4),
     ],
-    "sparkle": [star4(10.5, 13, 8), star4(18.5, 5.5, 2.6, 0.2)],
     "bolt": [path("M13.2 2.5 5 13.2h6.3l-1 8.3 8.2-10.8h-6.3z"), px(19.8, 4.2, 1.7)],
     "gaming": [
         path("M7.2 7h9.6a4.2 4.2 0 0 1 4.2 4.2v3.4a2.9 2.9 0 0 1-5.1 1.9L14.6 15H9.4l-1.3 1.5A2.9 2.9 0 0 1 3 14.6v-3.4A4.2 4.2 0 0 1 7.2 7z"),
@@ -159,7 +145,6 @@ ICON_SET: dict[str, list[str]] = {
         path("M20 3.5 13.6 9.9"),
         path("M11.2 8.6l4.2 4.2-2 6.6-8.6 1.6-1.4-1.4 1.6-8.6z"),
         path("M7.5 15.2 5.4 19.7M10.2 16.4 8.3 20.6"),
-        star4(19, 15.5, 2.4, 0.2),
     ],
     "backups": [
         path("M3.6 12A8.4 8.4 0 1 0 6.1 6"),
@@ -189,7 +174,6 @@ ICON_SET: dict[str, list[str]] = {
     "globe": [circle(12, 12, 9), path("M3 12h18"), path("M12 3c2.4 2.4 3.7 5.4 3.7 9s-1.3 6.6-3.7 9c-2.4-2.4-3.7-5.4-3.7-9S9.6 5.4 12 3z")],
     "export": [path("M12 14.6V3.4M7.6 7.8 12 3.4l4.4 4.4"), path(TRAY)],
     "import": [path("M12 3.4v11.2M7.6 10.2l4.4 4.4 4.4-4.4"), path(TRAY)],
-    "heart": [path("M12 20s-7.6-4.5-7.6-10.1A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.6 2.5C19.6 15.5 12 20 12 20z")],
     "sun": [circle(12, 12, 4.2), rays(12, 12, 7.2, 9.4, 8)],
     "moon": [path("M20 14.6A8.6 8.6 0 1 1 9.4 4a6.9 6.9 0 0 0 10.6 10.6z"), px(16.6, 5.4, 1.6), px(19.6, 8.6, 1.3)],
     "cpu": [
@@ -249,15 +233,15 @@ def raster(names: list[str]) -> None:
         with open(os.path.join(ICONS, f"{n}.svg"), encoding="utf-8") as fh:
             inner = fh.read().split(">", 1)[1].rsplit("</svg>", 1)[0]
         items.append(
-            f'<g transform="translate({x},{y}) scale(1)" color="#a57bea">'
+            f'<g transform="translate({x},{y}) scale(1)" color="#a3a6b4">'
             f'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-            f'stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">{inner}</svg></g>'
-            f'<text x="{x + 12}" y="{y + 44}" font-family="sans-serif" font-size="9" fill="#a49db5" '
+            f'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{inner}</svg></g>'
+            f'<text x="{x + 12}" y="{y + 44}" font-family="sans-serif" font-size="9" fill="#7d8192" '
             f'text-anchor="middle">{n}</text>'
         )
     sheet = (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}">'
-        f'<rect width="100%" height="100%" fill="#0e0c14"/>{"".join(items)}</svg>'
+        f'<rect width="100%" height="100%" fill="#0f1015"/>{"".join(items)}</svg>'
     )
     docs = os.path.join(ROOT, "docs")
     os.makedirs(docs, exist_ok=True)

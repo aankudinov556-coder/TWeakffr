@@ -177,26 +177,6 @@ pub fn head(painter: &Painter, center: Pos2, r: f32, p: &Palette, expr: Expr, bl
     draw(painter, center + vec2(r * 0.06, r * 0.06), r * 0.74, p, expr, blink);
 }
 
-/// Natural blink: 0..1 closedness at time `t`, roughly every 3–6 s.
-pub fn blink_amount(t: f64, seed: u32) -> f32 {
-    let mut start = 0.0f64;
-    let mut i = 0u32;
-    loop {
-        let gap = 3.0 + 3.0 * crate::anim::hash01(seed.wrapping_add(i)) as f64;
-        if start + gap > t || i > 100_000 {
-            break;
-        }
-        start += gap;
-        i += 1;
-    }
-    let since = (t - start) as f32;
-    if (0.0..0.16).contains(&since) {
-        1.0 - ((since / 0.16) * 2.0 - 1.0).abs()
-    } else {
-        0.0
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -223,12 +203,5 @@ mod tests {
         for (a, b) in m.iter().zip(m.iter().rev()) {
             assert!((a.x + b.x).abs() < 1e-4 && (a.y - b.y).abs() < 1e-4);
         }
-    }
-
-    #[test]
-    fn blinks_happen_but_rarely() {
-        let v: Vec<f32> = (0..6000).map(|i| blink_amount(i as f64 * 0.01, 3)).collect();
-        let closed = v.iter().filter(|x| **x > 0.5).count();
-        assert!(closed > 0 && closed < 200, "{closed}");
     }
 }

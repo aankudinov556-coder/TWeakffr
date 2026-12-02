@@ -18,6 +18,17 @@ fn shoot(
     lang: Lang,
     setup: impl FnOnce(&mut Harness<'_, TunerApp>),
 ) {
+    shoot_sized(dir, name, egui::vec2(1320.0, 860.0), theme, lang, setup);
+}
+
+fn shoot_sized(
+    dir: &std::path::Path,
+    name: &str,
+    size: egui::Vec2,
+    theme: ThemePref,
+    lang: Lang,
+    setup: impl FnOnce(&mut Harness<'_, TunerApp>),
+) {
     let tmp = tempfile::tempdir().unwrap();
     let settings = Settings {
         theme,
@@ -27,7 +38,7 @@ fn shoot(
     };
     let app = fluffos_tuner::test_app(tmp.path(), settings);
     let mut h = Harness::builder()
-        .with_size(egui::vec2(1320.0, 860.0))
+        .with_size(size)
         .with_pixels_per_point(1.0)
         .with_step_dt(1.0 / 30.0)
         .with_max_steps(400)
@@ -70,6 +81,15 @@ fn render_all_pages() {
             go(Page::Category(Category::Gaming)),
         );
     }
+    // the whole home page in one frame: hero, monitoring, categories, this PC
+    shoot_sized(
+        &dir,
+        "dashboard_full_dark",
+        egui::vec2(1320.0, 1280.0),
+        ThemePref::Dark,
+        Lang::Ru,
+        |_| {},
+    );
     shoot(&dir, "profiles_dark", ThemePref::Dark, Lang::Ru, go(Page::Profiles));
     shoot(
         &dir,

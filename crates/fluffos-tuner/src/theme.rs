@@ -1,6 +1,8 @@
-//! Design tokens taken from Byte's art: blue-black fur, the violet of her
-//! visor eyes, ears and straps (#8448D8). Calm and matte — no neon glows.
-//! Fonts and egui visuals live here too.
+//! Design tokens. Surfaces, borders and text come from one cool neutral
+//! ramp (the "ink" family: Byte's blue-black fur at night); the violet of
+//! her eyes (#8448D8) is the single accent — primary action, selection and
+//! the one figure that matters. Depth comes from surface steps and
+//! hairlines, never from glows. Fonts and egui visuals live here too.
 
 use egui::{Color32, FontData, FontDefinitions, FontFamily, FontId, Stroke, Visuals};
 use fluff_core::Risk;
@@ -9,31 +11,36 @@ use std::sync::Arc;
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Palette {
     pub dark: bool,
-    /// Window background.
+    /// Page background.
     pub bg: Color32,
-    /// Sidebar.
+    /// Deepest surface (sidebar).
     pub sidebar: Color32,
-    /// Cards.
+    /// Cards and panels.
     pub surface: Color32,
-    /// Hovered / raised cards, inputs, tracks.
+    /// Raised: active row, input, track, hover.
     pub surface2: Color32,
+    /// Hairline: primary text at 8 %.
     pub border: Color32,
+    /// Primary text.
     pub text: Color32,
+    /// Secondary text.
     pub text_dim: Color32,
+    /// Muted text and icons (meta, captions).
     pub text_faint: Color32,
-    /// Byte's violet.
+    /// The accent: Byte's violet.
     pub accent: Color32,
-    /// Lighter violet for text and icons on dark surfaces.
+    /// Accent used as ink (text, small marks) with enough contrast.
     pub accent_hi: Color32,
-    /// Soft lilac, secondary accent (pending changes, second chart line).
+    /// Pending-change marker (same family as the accent).
     pub lilac: Color32,
-    /// Light "paw pad" color (toggle knob).
+    /// Paw-pad toggle knob.
     pub fur: Color32,
-    /// Black fur.
+    /// Byte's black fur (logo mark).
     pub ink: Color32,
     pub success: Color32,
     pub warning: Color32,
     pub danger: Color32,
+    /// Soft neutral shadow for floating things (dialogs, toasts) only.
     pub shadow: Color32,
 }
 
@@ -44,44 +51,46 @@ const fn rgb(hex: u32) -> Color32 {
 impl Palette {
     pub const DARK: Palette = Palette {
         dark: true,
-        bg: rgb(0x0E0C13),
-        sidebar: rgb(0x110E17),
-        surface: rgb(0x16131D),
-        surface2: rgb(0x1E1A28),
-        border: rgb(0x2A2436),
-        text: rgb(0xECE8F4),
-        text_dim: rgb(0xA59EB6),
-        text_faint: rgb(0x6F6883),
+        bg: rgb(0x0F1015),
+        sidebar: rgb(0x0B0C10),
+        surface: rgb(0x15161C),
+        surface2: rgb(0x1E2028),
+        // #ECEDF2 at 8 %, premultiplied
+        border: Color32::from_rgba_premultiplied(19, 19, 19, 20),
+        text: rgb(0xECEDF2),
+        text_dim: rgb(0xA3A6B4),
+        text_faint: rgb(0x7D8192),
         accent: rgb(0x8448D8),
-        accent_hi: rgb(0xA982EC),
-        lilac: rgb(0xB7A3E6),
-        fur: rgb(0xEDE9F5),
-        ink: rgb(0x0B0910),
-        success: rgb(0x86C9AD),
-        warning: rgb(0xD8AE6C),
-        danger: rgb(0xD7697F),
-        shadow: Color32::from_rgba_premultiplied(0, 0, 0, 115),
+        accent_hi: rgb(0xA784EE),
+        lilac: rgb(0xA784EE),
+        fur: rgb(0xE9E9EE),
+        ink: rgb(0x0A0A0E),
+        success: rgb(0x4CC38A),
+        warning: rgb(0xD6A55C),
+        danger: rgb(0xE5484D),
+        shadow: Color32::from_rgba_premultiplied(0, 0, 0, 90),
     };
 
     pub const LIGHT: Palette = Palette {
         dark: false,
-        bg: rgb(0xF2EFF7),
-        sidebar: rgb(0xE9E4F1),
+        bg: rgb(0xF7F8FA),
+        sidebar: rgb(0xF0F1F5),
         surface: rgb(0xFFFFFF),
-        surface2: rgb(0xF5F2FA),
-        border: rgb(0xDCD4E8),
-        text: rgb(0x16131D),
-        text_dim: rgb(0x58516A),
-        text_faint: rgb(0x938BA5),
+        surface2: rgb(0xECEEF3),
+        // #121318 at 8 %, premultiplied
+        border: Color32::from_rgba_premultiplied(1, 2, 2, 20),
+        text: rgb(0x121318),
+        text_dim: rgb(0x4B5062),
+        text_faint: rgb(0x6B7183),
         accent: rgb(0x6E35C4),
-        accent_hi: rgb(0x7E45D6),
-        lilac: rgb(0x9A7DD6),
+        accent_hi: rgb(0x5F2DB0),
+        lilac: rgb(0x6E35C4),
         fur: rgb(0xFFFFFF),
-        ink: rgb(0x16131D),
-        success: rgb(0x3B8F6F),
-        warning: rgb(0xA8741F),
-        danger: rgb(0xBE4560),
-        shadow: Color32::from_rgba_premultiplied(22, 14, 38, 30),
+        ink: rgb(0x121318),
+        success: rgb(0x16A34A),
+        warning: rgb(0xB7791F),
+        danger: rgb(0xDC2626),
+        shadow: Color32::from_rgba_premultiplied(0, 0, 0, 16),
     };
 
     /// Smoothly blends two palettes (used for the animated theme switch).
@@ -124,7 +133,7 @@ impl Palette {
 
     /// Dark glass of the visor.
     pub fn visor(&self) -> Color32 {
-        rgb(0x0B0910)
+        rgb(0x0A0A0E)
     }
 }
 
@@ -141,22 +150,28 @@ pub fn alpha(c: Color32, a: f32) -> Color32 {
 }
 
 // --------------------------------------------------------------------- fonts
+//
+// One family for the interface (Manrope, 400 for text, 500 for titles,
+// buttons and the selection) plus JetBrains Mono for figures and meta.
 
-pub const DISPLAY: &str = "display";
-pub const BOLD: &str = "bold";
+pub const MEDIUM: &str = "medium";
 
+/// Page titles and the hero line: Manrope 500 at a large size.
 pub fn display(size: f32) -> FontId {
-    FontId::new(size, FontFamily::Name(DISPLAY.into()))
+    medium(size)
 }
 
-pub fn bold(size: f32) -> FontId {
-    FontId::new(size, FontFamily::Name(BOLD.into()))
+/// Manrope 500: titles, buttons, the active item.
+pub fn medium(size: f32) -> FontId {
+    FontId::new(size, FontFamily::Name(MEDIUM.into()))
 }
 
+/// Manrope 400: running text.
 pub fn body(size: f32) -> FontId {
     FontId::new(size, FontFamily::Proportional)
 }
 
+/// JetBrains Mono (tabular figures): numbers, counts, technical details.
 pub fn mono(size: f32) -> FontId {
     FontId::new(size, FontFamily::Monospace)
 }
@@ -169,18 +184,13 @@ pub fn fonts() -> FontDefinitions {
     };
     add(
         &mut defs,
-        "Comfortaa",
-        include_bytes!("../../../assets/fonts/Comfortaa-Bold.ttf"),
-    );
-    add(
-        &mut defs,
         "Manrope",
-        include_bytes!("../../../assets/fonts/Manrope-Medium.ttf"),
+        include_bytes!("../../../assets/fonts/Manrope-Regular.ttf"),
     );
     add(
         &mut defs,
-        "ManropeBold",
-        include_bytes!("../../../assets/fonts/Manrope-Bold.ttf"),
+        "ManropeMedium",
+        include_bytes!("../../../assets/fonts/Manrope-Medium.ttf"),
     );
     add(
         &mut defs,
@@ -188,28 +198,21 @@ pub fn fonts() -> FontDefinitions {
         include_bytes!("../../../assets/fonts/JetBrainsMono-Medium.ttf"),
     );
 
-    // keep egui's built-in fonts as fallbacks (emoji, symbols)
+    // keep egui's built-in fonts as fallbacks for symbols
     let fallbacks: Vec<String> = defs
         .families
         .get(&FontFamily::Proportional)
         .cloned()
         .unwrap_or_default();
-
-    let family = |first: &[&str]| -> Vec<String> {
-        first
-            .iter()
-            .map(|s| (*s).to_owned())
+    let family = |first: &str| -> Vec<String> {
+        std::iter::once(first.to_owned())
             .chain(fallbacks.iter().cloned())
             .collect()
     };
-    defs.families.insert(FontFamily::Proportional, family(&["Manrope"]));
+    defs.families.insert(FontFamily::Proportional, family("Manrope"));
     defs.families
-        .insert(FontFamily::Name(BOLD.into()), family(&["ManropeBold"]));
-    defs.families
-        .insert(FontFamily::Name(DISPLAY.into()), family(&["Comfortaa", "ManropeBold"]));
-    let mut mono = vec!["JetBrainsMono".to_owned()];
-    mono.extend(fallbacks.iter().cloned());
-    defs.families.insert(FontFamily::Monospace, mono);
+        .insert(FontFamily::Name(MEDIUM.into()), family("ManropeMedium"));
+    defs.families.insert(FontFamily::Monospace, family("JetBrainsMono"));
     defs
 }
 
@@ -226,12 +229,12 @@ pub fn visuals(p: &Palette) -> Visuals {
     v.override_text_color = Some(p.text);
     v.hyperlink_color = p.accent_hi;
     v.selection.bg_fill = alpha(p.accent, 0.35);
-    v.selection.stroke = Stroke::new(1.0, p.accent_hi);
-    v.window_corner_radius = 18.into();
-    v.menu_corner_radius = 12.into();
+    v.selection.stroke = Stroke::new(1.5, p.accent_hi);
+    v.window_corner_radius = 16.into();
+    v.menu_corner_radius = 8.into();
     v.window_shadow = egui::Shadow {
-        offset: [0, 10],
-        blur: 32,
+        offset: [0, 8],
+        blur: 24,
         spread: 0,
         color: p.shadow,
     };
@@ -243,18 +246,20 @@ pub fn visuals(p: &Palette) -> Visuals {
         &mut v.widgets.active,
         &mut v.widgets.open,
     ] {
-        w.corner_radius = 10.into();
+        w.corner_radius = 8.into();
         w.fg_stroke.color = p.text;
     }
     v.widgets.noninteractive.bg_stroke = Stroke::new(1.0, p.border);
     v.widgets.noninteractive.bg_fill = p.surface;
     v.widgets.inactive.bg_fill = p.surface2;
     v.widgets.inactive.weak_bg_fill = p.surface2;
-    v.widgets.hovered.bg_fill = lerp_color(p.surface2, p.accent, 0.18);
-    v.widgets.hovered.weak_bg_fill = lerp_color(p.surface2, p.accent, 0.18);
-    v.widgets.hovered.bg_stroke = Stroke::new(1.0, p.accent);
-    v.widgets.active.bg_fill = lerp_color(p.surface2, p.accent, 0.3);
-    v.widgets.active.weak_bg_fill = lerp_color(p.surface2, p.accent, 0.3);
+    let hover = lerp_color(p.surface2, p.text, 0.06);
+    v.widgets.hovered.bg_fill = hover;
+    v.widgets.hovered.weak_bg_fill = hover;
+    v.widgets.hovered.bg_stroke = Stroke::new(1.0, p.border);
+    let active = lerp_color(p.surface2, p.text, 0.1);
+    v.widgets.active.bg_fill = active;
+    v.widgets.active.weak_bg_fill = active;
     v.slider_trailing_fill = true;
     v
 }
@@ -262,14 +267,14 @@ pub fn visuals(p: &Palette) -> Visuals {
 pub fn style(ctx: &egui::Context, p: &Palette) {
     ctx.global_style_mut(|s| {
         s.visuals = visuals(p);
-        s.spacing.item_spacing = egui::vec2(10.0, 8.0);
-        s.spacing.button_padding = egui::vec2(14.0, 7.0);
-        s.spacing.interact_size.y = 30.0;
-        s.text_styles.insert(egui::TextStyle::Body, body(14.5));
-        s.text_styles.insert(egui::TextStyle::Button, body(14.5));
+        s.spacing.item_spacing = egui::vec2(8.0, 8.0);
+        s.spacing.button_padding = egui::vec2(16.0, 8.0);
+        s.spacing.interact_size.y = 32.0;
+        s.text_styles.insert(egui::TextStyle::Body, body(14.0));
+        s.text_styles.insert(egui::TextStyle::Button, medium(14.0));
         s.text_styles.insert(egui::TextStyle::Small, body(12.0));
-        s.text_styles.insert(egui::TextStyle::Heading, display(24.0));
-        s.text_styles.insert(egui::TextStyle::Monospace, mono(12.5));
+        s.text_styles.insert(egui::TextStyle::Heading, medium(18.0));
+        s.text_styles.insert(egui::TextStyle::Monospace, mono(12.0));
         s.interaction.selectable_labels = false;
     });
 }
@@ -330,7 +335,7 @@ mod tests {
             for lang in Lang::ALL {
                 for text in table(lang).values().map(String::as_str).chain([extra]) {
                     for c in text.chars().filter(|c| !c.is_whitespace()) {
-                        for font in [body(14.0), bold(14.0), display(14.0), mono(14.0)] {
+                        for font in [body(14.0), medium(14.0), mono(14.0)] {
                             if !f.has_glyph(&font, c) {
                                 missing.insert(format!("{c:?} in {:?}", font.family));
                             }
@@ -345,8 +350,22 @@ mod tests {
     #[test]
     fn font_families_registered() {
         let f = fonts();
-        assert!(f.families.contains_key(&FontFamily::Name(DISPLAY.into())));
-        assert!(f.families.contains_key(&FontFamily::Name(BOLD.into())));
+        assert!(f.families.contains_key(&FontFamily::Name(MEDIUM.into())));
         assert_eq!(f.families[&FontFamily::Proportional][0], "Manrope");
+        assert_eq!(f.families[&FontFamily::Monospace][0], "JetBrainsMono");
+    }
+
+    /// Hairlines are the primary text color at ~8 % and surfaces stay neutral
+    /// (no channel more than a few steps away from the others).
+    #[test]
+    fn neutral_ramp_and_hairlines() {
+        for p in [Palette::DARK, Palette::LIGHT] {
+            let a = p.border.a() as f32 / 255.0;
+            assert!((0.06..=0.10).contains(&a), "border alpha {a}");
+            for c in [p.bg, p.sidebar, p.surface, p.surface2] {
+                let spread = c.r().max(c.g()).max(c.b()) - c.r().min(c.g()).min(c.b());
+                assert!(spread <= 10, "{c:?} is tinted");
+            }
+        }
     }
 }

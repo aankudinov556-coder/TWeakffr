@@ -42,7 +42,7 @@ impl ProfileId {
     /// Icon name (see `assets/icons`).
     pub fn icon(self) -> &'static str {
         match self {
-            ProfileId::Recommended => "sparkle",
+            ProfileId::Recommended => "admin",
             ProfileId::Gaming => "gaming",
             ProfileId::Privacy => "privacy",
             ProfileId::Laptop => "battery",

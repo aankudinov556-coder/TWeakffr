@@ -1,7 +1,6 @@
 Fonts bundled with FluffOS Tuner
 
-- Comfortaa-Bold.ttf  — Comfortaa by Johan Aakerlund, SIL Open Font License 1.1
-- Manrope-Medium.ttf, Manrope-Bold.ttf — Manrope by Mikhail Sharanda, SIL Open Font License 1.1
+- Manrope-Regular.ttf, Manrope-Medium.ttf — Manrope by Mikhail Sharanda, SIL Open Font License 1.1
 - JetBrainsMono-Medium.ttf — JetBrains Mono by JetBrains, SIL Open Font License 1.1
 
 Full license text:

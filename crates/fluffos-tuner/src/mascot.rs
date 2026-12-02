@@ -104,7 +104,7 @@ impl Pose {
     }
 }
 
-/// One-shot body animation layered on top of the pose.
+/// One-shot reaction layered on top of the pose.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Reaction {
     Bounce,
@@ -114,10 +114,6 @@ pub enum Reaction {
 
 struct Art {
     tex: TextureHandle,
-    /// Soft blurred silhouette used as a backlight.
-    aura: TextureHandle,
-    /// How much bigger the aura canvas is than the art (fraction per side).
-    aura_margin: f32,
 }
 
 pub struct Mascot {
@@ -148,49 +144,6 @@ pub fn decode_png(bytes: &[u8]) -> Option<ColorImage> {
     Some(ColorImage::from_rgba_unmultiplied(size, img.as_raw()))
 }
 
-/// Builds a soft silhouette: alpha downsampled by `step`, dilated and blurred,
-/// with a transparent margin of `margin` cells. Returns (image, margin cells).
-pub fn aura_image(src: &ColorImage, step: usize, margin: usize) -> ColorImage {
-    let [w, h] = src.size;
-    let (sw, sh) = (w.div_ceil(step), h.div_ceil(step));
-    let (aw, ah) = (sw + 2 * margin, sh + 2 * margin);
-    let mut a = vec![0f32; aw * ah];
-    for y in 0..h {
-        for x in 0..w {
-            let v = src.pixels[y * w + x].a() as f32 / 255.0;
-            let i = (y / step + margin) * aw + x / step + margin;
-            a[i] = a[i].max(v);
-        }
-    }
-    // two box blur passes (horizontal + vertical each)
-    let radius = margin.max(1) as isize / 2;
-    for _ in 0..2 {
-        for horizontal in [true, false] {
-            let mut out = vec![0f32; aw * ah];
-            for y in 0..ah as isize {
-                for x in 0..aw as isize {
-                    let mut sum = 0.0;
-                    let mut n = 0.0;
-                    for d in -radius..=radius {
-                        let (xx, yy) = if horizontal { (x + d, y) } else { (x, y + d) };
-                        if xx >= 0 && yy >= 0 && (xx as usize) < aw && (yy as usize) < ah {
-                            sum += a[yy as usize * aw + xx as usize];
-                            n += 1.0;
-                        }
-                    }
-                    out[y as usize * aw + x as usize] = sum / n;
-                }
-            }
-            a = out;
-        }
-    }
-    let pixels = a
-        .iter()
-        .map(|v| Color32::from_rgba_unmultiplied(255, 255, 255, (v.clamp(0.0, 1.0) * 255.0) as u8))
-        .collect();
-    ColorImage::new([aw, ah], pixels)
-}
-
 impl Mascot {
     /// Loads embedded + user override art (once).
     pub fn load_art(&mut self, ctx: &egui::Context, user_dir: &Path) {
@@ -213,13 +166,8 @@ impl Mascot {
             let Some(img) = bytes.as_deref().and_then(decode_png) else {
                 continue;
             };
-            let step = 4;
-            let margin = 8;
-            let aura_img = aura_image(&img, step, margin);
-            let aura_margin = (margin * step) as f32 / img.size[0] as f32;
             let tex = ctx.load_texture(format!("mascot/{name}"), img, TextureOptions::LINEAR);
-            let aura = ctx.load_texture(format!("mascot/{name}/aura"), aura_img, TextureOptions::LINEAR);
-            self.art.insert(name.to_owned(), Art { tex, aura, aura_margin });
+            self.art.insert(name.to_owned(), Art { tex });
         }
     }
 
@@ -243,64 +191,53 @@ impl Mascot {
         self.reaction = Some((r, now));
     }
 
-    /// Draws Byte into `rect` (bottom-center anchored). `big` adds the
-    /// ground shadow and a soft spotlight.
+    /// Draws Byte into `rect` (bottom-center anchored). `big` adds a soft
+    /// neutral ground shadow. Motion only explains something: a short hop on
+    /// success, a small shake on error, a cross-fade between poses.
     pub fn paint(&mut self, ui: &Ui, rect: Rect, p: &Palette, animate: bool, big: bool) {
         let now = ui.input(|i| i.time);
-        let t = if animate { now as f32 } else { 0.0 };
         let painter = ui.painter();
 
-        // body motion: slow breathing + one-shot reactions
         let mut dx = 0.0;
         let mut dy = 0.0;
-        let mut squash = 1.0 + if animate { (t * 1.8).sin() * 0.008 } else { 0.0 };
         if let Some((r, start)) = self.reaction {
             let age = (now - start) as f32;
+            let dur = 0.4;
+            let k = (age / dur).clamp(0.0, 1.0);
             match r {
-                Reaction::Bounce => {
-                    dy -= anim::wobble(age, 1.5, 4.0).abs() * rect.height() * 0.06;
-                    squash += anim::wobble(age, 3.0, 5.0) * 0.03;
+                Reaction::Bounce | Reaction::Hop => {
+                    dy -= (k * std::f32::consts::PI).sin() * rect.height() * 0.03;
                 }
-                Reaction::Shake => dx += anim::wobble(age, 6.0, 5.0) * rect.width() * 0.03,
-                Reaction::Hop => dy -= anim::wobble(age, 1.2, 3.0).abs() * rect.height() * 0.04,
+                Reaction::Shake => {
+                    dx += (k * std::f32::consts::TAU * 3.0).sin() * (1.0 - k) * rect.width() * 0.02;
+                }
             }
-            if age > 1.6 || !animate {
+            if age > dur || !animate {
                 self.reaction = None;
             } else {
                 ui.ctx().request_repaint();
             }
         }
         let fade = if animate {
-            anim::progress(now, self.pose_since, 0.3)
+            anim::ease(anim::progress(now, self.pose_since, 0.3))
         } else {
             1.0
         };
 
         if big {
-            crate::background::glow(
-                painter,
-                pos2(rect.center().x, rect.center().y + rect.height() * 0.08),
-                rect.width() * 0.62,
-                alpha(p.accent, if p.dark { 0.10 } else { 0.08 }),
-            );
-            let lift = (-dy / rect.height()).max(0.0);
             painter.add(egui::Shape::ellipse_filled(
                 pos2(rect.center().x, rect.bottom() - rect.height() * 0.02),
-                vec2(rect.width() * (0.3 - lift), rect.height() * 0.022),
-                alpha(Color32::BLACK, if p.dark { 0.45 } else { 0.14 }),
+                vec2(rect.width() * 0.28, rect.height() * 0.02),
+                alpha(Color32::BLACK, if p.dark { 0.4 } else { 0.1 }),
             ));
         }
 
         let paint_art = |art: &Art, opacity: f32| {
             let size = art.tex.size_vec2();
             let scale = (rect.width() / size.x).min(rect.height() / size.y);
-            let s = vec2(size.x * scale * (2.0 - squash), size.y * scale * squash);
+            let s = size * scale;
             let r = Rect::from_min_size(pos2(rect.center().x - s.x / 2.0 + dx, rect.bottom() - s.y + dy), s);
             let uv = Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0));
-            // backlight so black fur separates from dark surfaces
-            let m = art.aura_margin * r.width();
-            let aura_alpha = if p.dark { 0.32 } else { 0.12 } * opacity;
-            painter.image(art.aura.id(), r.expand(m), uv, alpha(p.lilac, aura_alpha));
             painter.image(art.tex.id(), r, uv, alpha(Color32::WHITE, opacity));
         };
 
@@ -321,7 +258,7 @@ impl Mascot {
                 // no art at all: a simple visor head so the UI never looks empty
                 let r = rect.width().min(rect.height()) * 0.3;
                 let c = pos2(rect.center().x + dx, rect.bottom() - r * 1.4 + dy);
-                visor::draw(painter, c, r, p, self.pose.expr(), visor::blink_amount(now, 7));
+                visor::head(painter, c, r, p, self.pose.expr(), 0.0);
             }
         }
         if fade < 1.0 {
@@ -370,24 +307,6 @@ mod tests {
         for name in SHEET {
             assert!(doc.contains(&format!("`{name}.png`")), "{name} missing");
         }
-    }
-
-    #[test]
-    fn aura_is_soft_and_padded() {
-        let mut img = ColorImage::new([40, 40], vec![Color32::TRANSPARENT; 1600]);
-        for y in 10..30 {
-            for x in 10..30 {
-                img.pixels[y * 40 + x] = Color32::BLACK;
-            }
-        }
-        let aura = aura_image(&img, 4, 4);
-        assert_eq!(aura.size, [18, 18]);
-        let center = aura.pixels[9 * 18 + 9].a();
-        let corner = aura.pixels[0].a();
-        assert!(center > 150, "center {center}");
-        assert!(corner < 10, "corner {corner}");
-        // blurred edge: somewhere strictly between
-        assert!(aura.pixels.iter().any(|p| p.a() > 30 && p.a() < 200));
     }
 
     #[test]

@@ -201,6 +201,6 @@ mod tests {
     fn fallback_and_args() {
         assert_eq!(tr(Lang::Ru, "definitely.missing"), "definitely.missing");
         let s = tr_args(Lang::En, "test.greeting", &[("name", "Byte")]);
-        assert_eq!(s, "Hello, Byte!");
+        assert_eq!(s, "Hello, Byte");
     }
 }

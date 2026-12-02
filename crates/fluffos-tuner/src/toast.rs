@@ -1,10 +1,11 @@
-//! Notifications rendered as Byte's speech bubbles in the bottom-right
-//! corner. They slide in with a spring and shrink a timer bar.
+//! Notifications in the bottom-right corner: a plain surface with one
+//! status icon, the message and an optional action. They fade in rising
+//! 8px with the app's single easing curve and fade out the same way.
 
 use crate::anim;
-use crate::theme::{self, Palette, alpha, lerp_color};
-use crate::visor::{self, Expr};
-use egui::{Align2, Color32, Id, Rect, Sense, Stroke, StrokeKind, pos2, vec2};
+use crate::icons;
+use crate::theme::{self, Palette};
+use egui::{Align2, Id, Rect, Sense, Stroke, StrokeKind, Vec2, pos2, vec2};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ToastKind {
@@ -35,6 +36,8 @@ pub struct Toasts {
 }
 
 pub const LIFETIME: f64 = 5.0;
+const ENTER: f32 = 0.24;
+const LEAVE: f32 = 0.2;
 
 impl Toasts {
     pub fn push(&mut self, kind: ToastKind, text: impl Into<String>, now: f64) -> u64 {
@@ -63,33 +66,30 @@ impl Toasts {
     /// Returns an action the user clicked.
     pub fn show(&mut self, ctx: &egui::Context, anchor: egui::Pos2, p: &Palette, now: f64) -> Option<ToastAction> {
         let lifetime = |t: &Toast| if t.action.is_some() { LIFETIME * 2.0 } else { LIFETIME };
-        self.items.retain(|t| now - t.created < lifetime(t) + 0.4);
+        self.items.retain(|t| now - t.created < lifetime(t) + LEAVE as f64);
         let mut clicked = None;
         let mut y = anchor.y;
         let mut dismissed = None;
         for t in self.items.iter().rev() {
             let age = (now - t.created) as f32;
             let life = lifetime(t) as f32;
-            let enter = anim::ease_out_back((age / 0.35).min(1.0));
-            let leave = ((age - life) / 0.4).clamp(0.0, 1.0);
-            let opacity = (1.0 - leave) * (age / 0.15).min(1.0);
-            let color = match t.kind {
-                ToastKind::Success => p.accent_hi,
-                ToastKind::Error => p.danger,
-                ToastKind::Warn => p.warning,
-                ToastKind::Info => p.accent_hi,
-            };
-            let expr = match t.kind {
-                ToastKind::Success => Expr::Shy,
-                ToastKind::Error | ToastKind::Warn => Expr::Angry,
-                ToastKind::Info => Expr::Happy,
+            // the app's one entrance: fade in while rising 8px, same curve out
+            let enter = anim::ease((age / ENTER).min(1.0));
+            let leave = anim::ease(((age - life) / LEAVE).clamp(0.0, 1.0));
+            let opacity = enter * (1.0 - leave);
+            let mark = match t.kind {
+                ToastKind::Success => Some(("check", p.success)),
+                ToastKind::Error => Some(("alert", p.danger)),
+                ToastKind::Warn => Some(("alert", p.warning)),
+                ToastKind::Info => None,
             };
             let width = 320.0;
-            let galley = ctx.fonts_mut(|f| f.layout(t.text.clone(), theme::body(13.5), p.text, width - 60.0));
-            let h = galley.size().y + 28.0 + if t.action.is_some() { 34.0 } else { 0.0 };
-            let x = anchor.x - width + (1.0 - enter) * 60.0 + leave * 40.0;
-            let rect = Rect::from_min_size(pos2(x, y - h), vec2(width, h));
-            y -= h + 10.0;
+            let text_x = if mark.is_some() { 44.0 } else { 16.0 };
+            let galley = ctx.fonts_mut(|f| f.layout(t.text.clone(), theme::body(14.0), p.text, width - text_x - 16.0));
+            let h = (galley.size().y + 24.0).max(44.0) + if t.action.is_some() { 40.0 } else { 0.0 };
+            let rise = (1.0 - enter) * 8.0;
+            let rect = Rect::from_min_size(pos2(anchor.x - width, y - h + rise), vec2(width, h));
+            y -= h + 8.0;
             let area = egui::Area::new(Id::unique(("toast", t.id)))
                 .order(egui::Order::Foreground)
                 .fixed_pos(rect.min)
@@ -98,45 +98,38 @@ impl Toasts {
                 ui.set_opacity(opacity);
                 let (r, resp) = ui.allocate_exact_size(rect.size(), Sense::click());
                 let painter = ui.painter();
-                painter.rect_filled(
-                    r.translate(vec2(0.0, 4.0)),
-                    14.0,
-                    alpha(Color32::BLACK, if p.dark { 0.3 } else { 0.07 }),
+                // one soft drop shadow, no colored border
+                painter.add(
+                    egui::epaint::Shadow {
+                        offset: [0, 4],
+                        blur: 16,
+                        spread: 0,
+                        color: p.shadow,
+                    }
+                    .as_shape(r, 12.0),
                 );
-                painter.rect(
-                    r,
-                    14.0,
-                    p.surface,
-                    Stroke::new(1.0, lerp_color(p.border, color, 0.35)),
-                    StrokeKind::Inside,
-                );
-                // bubble tail pointing at Byte
-                let tail = vec![
-                    pos2(r.right() - 34.0, r.bottom() - 1.0),
-                    pos2(r.right() - 14.0, r.bottom() + 12.0),
-                    pos2(r.right() - 18.0, r.bottom() - 1.0),
-                ];
-                painter.add(egui::Shape::convex_polygon(tail, p.surface, Stroke::NONE));
-                // Byte's face as the avatar of the bubble
-                visor::head(painter, r.min + vec2(26.0, 30.0), 11.0, p, expr, 0.0);
-                painter.galley(r.min + vec2(46.0, 14.0), galley.clone(), p.text);
-                // timer bar
-                let left = 1.0 - (age / life).clamp(0.0, 1.0);
-                let bar = Rect::from_min_size(
-                    pos2(r.left() + 16.0, r.bottom() - 6.0),
-                    vec2((r.width() - 32.0) * left, 2.0),
-                );
-                painter.rect_filled(bar, 1.0, alpha(color, 0.6));
+                painter.rect(r, 12.0, p.surface, Stroke::new(1.0, p.border), StrokeKind::Inside);
+                if let Some((icon, color)) = mark {
+                    icons::paint(
+                        ui,
+                        icon,
+                        Rect::from_min_size(r.min + vec2(16.0, 14.0), Vec2::splat(16.0)),
+                        color,
+                    );
+                }
+                ui.painter().galley(r.min + vec2(text_x, 12.0), galley.clone(), p.text);
                 if let Some((label, action)) = &t.action {
-                    let br = Rect::from_min_size(pos2(r.left() + 46.0, r.bottom() - 40.0), vec2(180.0, 26.0));
+                    let br = Rect::from_min_size(pos2(r.left() + text_x - 8.0, r.bottom() - 40.0), vec2(176.0, 28.0));
                     let b = ui.interact(br, Id::unique(("toast_action", t.id)), Sense::click());
                     b.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
-                    painter.rect_filled(br, 9.0, alpha(p.accent, if b.hovered() { 0.35 } else { 0.2 }));
-                    painter.text(
-                        br.center(),
-                        Align2::CENTER_CENTER,
+                    if b.hovered() {
+                        ui.painter().rect_filled(br, 6.0, p.surface2);
+                    }
+                    ui.painter().text(
+                        br.left_center() + vec2(8.0, 0.0),
+                        Align2::LEFT_CENTER,
                         label,
-                        theme::bold(12.5),
+                        theme::medium(13.0),
                         p.accent_hi,
                     );
                     if b.clicked() {

@@ -14,7 +14,6 @@ macro_rules! icons {
 
 icons!(
     "visor",
-    "sparkle",
     "bolt",
     "gaming",
     "power",
@@ -45,7 +44,6 @@ icons!(
     "globe",
     "export",
     "import",
-    "heart",
     "sun",
     "moon",
     "cpu",

@@ -2,31 +2,48 @@ use crate::app::TunerApp;
 use crate::platform;
 use crate::theme;
 use crate::widgets::{self, Kind};
-use egui::{Id, Ui};
+use egui::{Frame, Id, Margin, Ui};
 use fluff_core::i18n::Lang;
 use fluff_core::settings::ThemePref;
 
 /// Accessor of a boolean setting.
 type BoolField = fn(&mut fluff_core::settings::Settings) -> &mut bool;
 
+/// One settings row: label (+ hint) on the left, the control on the right.
+/// Rows after the first are separated by a hairline.
 fn row(app: &TunerApp, ui: &mut Ui, label: &str, hint: Option<&str>, add: impl FnOnce(&mut Ui)) {
     let p = app.palette;
-    ui.horizontal(|ui| {
-        ui.vertical(|ui| {
-            ui.label(egui::RichText::new(label).font(theme::bold(14.5)).color(p.text));
-            if let Some(h) = hint {
-                ui.label(egui::RichText::new(h).font(theme::body(12.0)).color(p.text_faint));
+    if ui.min_rect().height() > 1.0 {
+        widgets::separator(ui, &p);
+    }
+    Frame::new().inner_margin(Margin::symmetric(20, 12)).show(ui, |ui| {
+        ui.set_width(ui.available_width());
+        ui.horizontal(|ui| {
+            ui.set_min_height(36.0);
+            let title = egui::RichText::new(label).font(theme::body(14.0)).color(p.text);
+            match hint {
+                // a lone label sits on the row's center line, next to the control
+                None => {
+                    ui.label(title);
+                }
+                Some(h) => {
+                    ui.vertical(|ui| {
+                        ui.spacing_mut().item_spacing.y = 2.0;
+                        ui.label(title);
+                        ui.label(egui::RichText::new(h).font(theme::body(12.0)).color(p.text_faint));
+                    });
+                }
             }
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), add);
         });
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), add);
     });
-    ui.add_space(12.0);
 }
 
 pub fn show(app: &mut TunerApp, ui: &mut Ui, _now: f64) {
     let p = app.palette;
     let mut changed = false;
-    widgets::card(ui, Id::unique("settings_main"), &p, false, None, |ui| {
+    widgets::panel(ui, Id::unique("settings_main"), &p, |ui| {
+        ui.spacing_mut().item_spacing.y = 0.0;
         let mut lang = app.settings.lang;
         row(app, ui, &app.t("settings.language"), None, |ui| {
             let opts: Vec<(Lang, String)> = Lang::ALL.iter().map(|l| (*l, l.native_name().to_owned())).collect();
@@ -84,8 +101,9 @@ pub fn show(app: &mut TunerApp, ui: &mut Ui, _now: f64) {
         });
         app.settings.ui_scale = scale;
     });
-    ui.add_space(12.0);
-    widgets::card(ui, Id::unique("settings_data"), &p, false, None, |ui| {
+    ui.add_space(24.0);
+    widgets::panel(ui, Id::unique("settings_data"), &p, |ui| {
+        ui.spacing_mut().item_spacing.y = 0.0;
         let dir = app.paths.dir.display().to_string();
         row(app, ui, &app.t("settings.data_folder"), Some(&dir), |ui| {
             if widgets::button(
@@ -102,7 +120,11 @@ pub fn show(app: &mut TunerApp, ui: &mut Ui, _now: f64) {
                 platform::open_folder(&app.paths.dir);
             }
         });
-        widgets::text(ui, &app.t("settings.mascot_folder"), theme::body(12.5), p.text_faint);
+        widgets::separator(ui, &p);
+        Frame::new().inner_margin(Margin::symmetric(20, 12)).show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            widgets::text(ui, &app.t("settings.mascot_folder"), theme::body(13.0), p.text_faint);
+        });
     });
     if changed {
         app.save_settings();
