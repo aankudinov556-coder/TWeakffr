@@ -38,12 +38,14 @@ jobs:
           & $ctl info
           & $ctl list privacy
           & $ctl profile recommended --dry-run
+      - name: Package a test build
+        shell: pwsh
+        run: ./tools/package.ps1 -Version ("0.1.0-dev." + $env:GITHUB_SHA.Substring(0, 7))
+      # the ready-to-run folder: app, fluffctl, demo launcher, README, licenses
       - uses: actions/upload-artifact@v4
         with:
-          name: fluffos-tuner-windows-x64
-          path: |
-            target/release/fluffos-tuner.exe
-            target/release/fluffctl.exe
+          name: FluffOS-Tuner-windows-x64
+          path: dist/pkg/
 
   linux:
     name: Linux — tests + screenshots (simulated Windows)

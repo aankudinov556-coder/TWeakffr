@@ -1,12 +1,23 @@
 name: Release
 
-# Pushing a tag like v0.1.0 (or v0.1.0-beta.1 for a pre-release) builds the
-# app on a real Windows runner, runs the tests and publishes a GitHub release
-# with a ready-to-run zip, the bare .exe and SHA-256 checksums.
+# Builds the app on a real Windows runner, runs the tests and publishes a
+# GitHub release with a ready-to-run zip, the bare .exe and SHA-256 sums.
+#
+# Two ways to start it:
+# - Actions → Release → "Run workflow", enter a tag like v0.1.0-beta.1:
+#   the tag is created on the selected commit;
+# - push a tag like v0.1.0 from a clone.
+# Tags with a dash (v0.1.0-beta.1) become pre-releases.
 
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, e.g. v0.1.0-beta.1"
+        required: true
+        default: "v0.1.0-beta.1"
 
 permissions:
   contents: write
@@ -18,10 +29,19 @@ jobs:
   release:
     name: Build and publish (Windows x64)
     runs-on: windows-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
+
+      - name: Check the tag
+        shell: pwsh
+        run: |
+          if ($env:TAG -notmatch '^v\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$') {
+            throw "tag '$env:TAG' does not look like v1.2.3 or v1.2.3-beta.1"
+          }
 
       - name: Tests
         run: cargo test --workspace
@@ -31,36 +51,16 @@ jobs:
 
       - name: Package
         shell: pwsh
-        env:
-          TAG: ${{ github.ref_name }}
-        run: |
-          $ver = $env:TAG.TrimStart('v')
-          $name = "FluffOS-Tuner-$ver-windows-x64"
-          $dir = "dist/$name"
-          New-Item -ItemType Directory -Force $dir | Out-Null
-          Copy-Item target/release/fluffos-tuner.exe, target/release/fluffctl.exe, README.md, LICENSE $dir
-          Copy-Item assets/fonts/OFL.txt "$dir/OFL-fonts.txt"
-          # one click into the simulated Windows 11: nothing on the PC changes
-          Set-Content -Encoding ascii "$dir/FluffOS Tuner (demo).cmd" -Value @(
-            '@echo off',
-            'rem Demo mode: a simulated Windows 11, nothing on this PC is changed',
-            'start "" "%~dp0fluffos-tuner.exe" --demo'
-          )
-          Compress-Archive -Path $dir -DestinationPath "dist/$name.zip"
-          Copy-Item target/release/fluffos-tuner.exe "dist/FluffOS-Tuner-$ver-x64.exe"
-          Get-ChildItem dist -File | Get-FileHash -Algorithm SHA256 |
-            ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } |
-            Set-Content -Encoding ascii dist/SHA256SUMS.txt
-          Get-ChildItem dist -File | Format-Table Name, Length
+        run: ./tools/package.ps1 -Version ($env:TAG.TrimStart('v'))
 
       - name: Publish release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
         run: |
-          $files = Get-ChildItem dist -File | ForEach-Object { $_.FullName }
+          $files = Get-ChildItem dist/release -File | ForEach-Object { $_.FullName }
           $ghArgs = @($env:TAG) + $files + @(
+            '--target', $env:GITHUB_SHA,
             '--title', "FluffOS Tuner $env:TAG",
             '--notes-file', '.github/RELEASE_NOTES.md'
           )
