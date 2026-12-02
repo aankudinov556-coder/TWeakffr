@@ -2,8 +2,8 @@
 //! corner. They slide in with a spring and shrink a timer bar.
 
 use crate::anim;
-use crate::icons;
 use crate::theme::{self, Palette, alpha, lerp_color};
+use crate::visor::{self, Expr};
 use egui::{Align2, Color32, Id, Rect, Sense, Stroke, StrokeKind, pos2, vec2};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -74,16 +74,15 @@ impl Toasts {
             let leave = ((age - life) / 0.4).clamp(0.0, 1.0);
             let opacity = (1.0 - leave) * (age / 0.15).min(1.0);
             let color = match t.kind {
-                ToastKind::Success => p.success,
+                ToastKind::Success => p.accent_hi,
                 ToastKind::Error => p.danger,
                 ToastKind::Warn => p.warning,
                 ToastKind::Info => p.accent_hi,
             };
-            let icon = match t.kind {
-                ToastKind::Success => "check",
-                ToastKind::Error => "alert",
-                ToastKind::Warn => "danger",
-                ToastKind::Info => "sparkle",
+            let expr = match t.kind {
+                ToastKind::Success => Expr::Shy,
+                ToastKind::Error | ToastKind::Warn => Expr::Angry,
+                ToastKind::Info => Expr::Happy,
             };
             let width = 320.0;
             let galley = ctx.fonts_mut(|f| f.layout(t.text.clone(), theme::body(13.5), p.text, width - 60.0));
@@ -100,15 +99,15 @@ impl Toasts {
                 let (r, resp) = ui.allocate_exact_size(rect.size(), Sense::click());
                 let painter = ui.painter();
                 painter.rect_filled(
-                    r.translate(vec2(0.0, 6.0)),
-                    16.0,
-                    alpha(Color32::BLACK, if p.dark { 0.35 } else { 0.08 }),
+                    r.translate(vec2(0.0, 4.0)),
+                    14.0,
+                    alpha(Color32::BLACK, if p.dark { 0.3 } else { 0.07 }),
                 );
                 painter.rect(
                     r,
-                    16.0,
+                    14.0,
                     p.surface,
-                    Stroke::new(1.0, lerp_color(p.border, color, 0.5)),
+                    Stroke::new(1.0, lerp_color(p.border, color, 0.35)),
                     StrokeKind::Inside,
                 );
                 // bubble tail pointing at Byte
@@ -118,9 +117,8 @@ impl Toasts {
                     pos2(r.right() - 18.0, r.bottom() - 1.0),
                 ];
                 painter.add(egui::Shape::convex_polygon(tail, p.surface, Stroke::NONE));
-                let ic = Rect::from_min_size(r.min + vec2(14.0, 14.0), vec2(22.0, 22.0));
-                painter.rect_filled(ic.expand(3.0), 8.0, alpha(color, 0.15));
-                icons::paint(ui, icon, ic.shrink(2.0), color);
+                // Byte's face as the avatar of the bubble
+                visor::head(painter, r.min + vec2(26.0, 30.0), 11.0, p, expr, 0.0);
                 painter.galley(r.min + vec2(46.0, 14.0), galley.clone(), p.text);
                 // timer bar
                 let left = 1.0 - (age / life).clamp(0.0, 1.0);

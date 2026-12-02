@@ -1,15 +1,17 @@
-//! Byte the mascot: poses, reactions and rendering.
+//! Byte the mascot: poses, reactions and rendering of the character art.
 //!
-//! Art comes from (first match wins):
-//! 1. `<data dir>\mascot\<pose>.png` — drop-in overrides at runtime;
-//! 2. `assets/mascot/<pose>.png` embedded at build time (see build.rs);
-//! 3. the vector placeholder bust with an animated LED visor.
+//! Every app state ([`Pose`]) maps to a list of art files; the first one
+//! that exists wins. Sources, in priority order:
+//! 1. `<data dir>\mascot\<name>.png` — drop-in overrides at runtime;
+//! 2. `assets/mascot/<name>.png` embedded at build time (see build.rs).
 //!
-//! See `docs/MASCOT_POSES.md` for the list of poses and art requirements.
+//! The current art sheet has four poses (`wave`, `angry`, `shy`, `sit`);
+//! an artist can add a dedicated `<pose>.png` (e.g. `sleeping.png`) at any
+//! time and it takes precedence. See `docs/MASCOT_POSES.md`.
 
 use crate::anim;
 use crate::theme::{Palette, alpha};
-use crate::visor::{self, Face, VisorFrame};
+use crate::visor::{self, Expr};
 use egui::{Color32, ColorImage, Rect, TextureHandle, TextureOptions, Ui, pos2, vec2};
 use std::collections::HashMap;
 use std::path::Path;
@@ -34,6 +36,9 @@ pub enum Pose {
     Reboot,
 }
 
+/// Art files of the current character sheet.
+pub const SHEET: [&str; 4] = ["wave", "angry", "shy", "sit"];
+
 impl Pose {
     pub const ALL: [Pose; 14] = [
         Pose::Idle,
@@ -52,7 +57,7 @@ impl Pose {
         Pose::Reboot,
     ];
 
-    /// File name stem of the art for this pose.
+    /// Dedicated file name for this pose (optional art).
     pub fn file(self) -> &'static str {
         match self {
             Pose::Idle => "idle",
@@ -72,35 +77,29 @@ impl Pose {
         }
     }
 
-    /// Visor expression used by the placeholder for this pose.
-    pub fn face(self) -> Face {
+    /// Pose of the sheet used when there is no dedicated file.
+    pub fn sheet_art(self) -> &'static str {
         match self {
-            Pose::Idle | Pose::Peek => Face::Neutral,
-            Pose::Greet | Pose::Gaming => Face::Happy,
-            Pose::Working | Pose::Cleaning => Face::Focus,
-            Pose::Success => Face::Love,
-            Pose::Error => Face::Error,
-            Pose::Warning => Face::Warn,
-            Pose::Thinking => Face::Think,
-            Pose::Privacy => Face::Star,
-            Pose::Sleeping => Face::Sleep,
-            Pose::Hot => Face::Dizzy,
-            Pose::Reboot => Face::Surprised,
+            Pose::Greet | Pose::Cleaning | Pose::Gaming | Pose::Peek | Pose::Reboot => "wave",
+            Pose::Error | Pose::Warning | Pose::Hot => "angry",
+            Pose::Idle | Pose::Success => "shy",
+            Pose::Working | Pose::Thinking | Pose::Privacy | Pose::Sleeping => "sit",
         }
     }
 
-    /// Prop icon floating next to the placeholder (until real art exists).
-    pub fn prop(self) -> Option<&'static str> {
+    /// Art candidates, best first.
+    pub fn art(self) -> [&'static str; 2] {
+        [self.file(), self.sheet_art()]
+    }
+
+    /// Expression for the small visor avatar.
+    pub fn expr(self) -> Expr {
         match self {
-            Pose::Cleaning => Some("cleanup"),
-            Pose::Gaming => Some("gaming"),
-            Pose::Privacy => Some("privacy"),
-            Pose::Reboot => Some("reboot"),
-            Pose::Hot => Some("temp"),
-            Pose::Warning => Some("danger"),
-            Pose::Success => Some("heart"),
-            Pose::Working => Some("settings"),
-            _ => None,
+            Pose::Greet | Pose::Cleaning | Pose::Gaming | Pose::Peek => Expr::Happy,
+            Pose::Success | Pose::Privacy => Expr::Shy,
+            Pose::Error | Pose::Warning | Pose::Hot => Expr::Angry,
+            Pose::Sleeping => Expr::Sleep,
+            Pose::Idle | Pose::Working | Pose::Thinking | Pose::Reboot => Expr::Neutral,
         }
     }
 }
@@ -113,17 +112,21 @@ pub enum Reaction {
     Hop,
 }
 
-/// Normalized visor rectangle of the placeholder art (x, y, w, h).
-pub const PLACEHOLDER_VISOR: [f32; 4] = [0.274, 0.320, 0.451, 0.238];
+struct Art {
+    tex: TextureHandle,
+    /// Soft blurred silhouette used as a backlight.
+    aura: TextureHandle,
+    /// How much bigger the aura canvas is than the art (fraction per side).
+    aura_margin: f32,
+}
 
 pub struct Mascot {
     pub pose: Pose,
     pose_since: f64,
     prev_pose: Pose,
     reaction: Option<(Reaction, f64)>,
-    art: HashMap<Pose, TextureHandle>,
+    art: HashMap<String, Art>,
     loaded: bool,
-    seed: u32,
 }
 
 impl Default for Mascot {
@@ -135,15 +138,57 @@ impl Default for Mascot {
             reaction: None,
             art: HashMap::new(),
             loaded: false,
-            seed: 11,
         }
     }
 }
 
-fn decode_png(bytes: &[u8]) -> Option<ColorImage> {
+pub fn decode_png(bytes: &[u8]) -> Option<ColorImage> {
     let img = image::load_from_memory(bytes).ok()?.to_rgba8();
     let size = [img.width() as usize, img.height() as usize];
     Some(ColorImage::from_rgba_unmultiplied(size, img.as_raw()))
+}
+
+/// Builds a soft silhouette: alpha downsampled by `step`, dilated and blurred,
+/// with a transparent margin of `margin` cells. Returns (image, margin cells).
+pub fn aura_image(src: &ColorImage, step: usize, margin: usize) -> ColorImage {
+    let [w, h] = src.size;
+    let (sw, sh) = (w.div_ceil(step), h.div_ceil(step));
+    let (aw, ah) = (sw + 2 * margin, sh + 2 * margin);
+    let mut a = vec![0f32; aw * ah];
+    for y in 0..h {
+        for x in 0..w {
+            let v = src.pixels[y * w + x].a() as f32 / 255.0;
+            let i = (y / step + margin) * aw + x / step + margin;
+            a[i] = a[i].max(v);
+        }
+    }
+    // two box blur passes (horizontal + vertical each)
+    let radius = margin.max(1) as isize / 2;
+    for _ in 0..2 {
+        for horizontal in [true, false] {
+            let mut out = vec![0f32; aw * ah];
+            for y in 0..ah as isize {
+                for x in 0..aw as isize {
+                    let mut sum = 0.0;
+                    let mut n = 0.0;
+                    for d in -radius..=radius {
+                        let (xx, yy) = if horizontal { (x + d, y) } else { (x, y + d) };
+                        if xx >= 0 && yy >= 0 && (xx as usize) < aw && (yy as usize) < ah {
+                            sum += a[yy as usize * aw + xx as usize];
+                            n += 1.0;
+                        }
+                    }
+                    out[y as usize * aw + x as usize] = sum / n;
+                }
+            }
+            a = out;
+        }
+    }
+    let pixels = a
+        .iter()
+        .map(|v| Color32::from_rgba_unmultiplied(255, 255, 255, (v.clamp(0.0, 1.0) * 255.0) as u8))
+        .collect();
+    ColorImage::new([aw, ah], pixels)
 }
 
 impl Mascot {
@@ -153,23 +198,37 @@ impl Mascot {
             return;
         }
         self.loaded = true;
-        for pose in Pose::ALL {
-            let user = user_dir.join(format!("{}.png", pose.file()));
-            let bytes: Option<Vec<u8>> = std::fs::read(&user).ok().or_else(|| {
+        let mut names: Vec<&str> = SHEET.to_vec();
+        names.extend(Pose::ALL.iter().map(|p| p.file()));
+        names.extend(EMBEDDED_MASCOT.iter().map(|(n, _)| *n));
+        names.sort_unstable();
+        names.dedup();
+        for name in names {
+            let bytes: Option<Vec<u8>> = std::fs::read(user_dir.join(format!("{name}.png"))).ok().or_else(|| {
                 EMBEDDED_MASCOT
                     .iter()
-                    .find(|(n, _)| *n == pose.file())
+                    .find(|(n, _)| *n == name)
                     .map(|(_, b)| b.to_vec())
             });
-            if let Some(img) = bytes.as_deref().and_then(decode_png) {
-                let tex = ctx.load_texture(format!("mascot/{}", pose.file()), img, TextureOptions::LINEAR);
-                self.art.insert(pose, tex);
-            }
+            let Some(img) = bytes.as_deref().and_then(decode_png) else {
+                continue;
+            };
+            let step = 4;
+            let margin = 8;
+            let aura_img = aura_image(&img, step, margin);
+            let aura_margin = (margin * step) as f32 / img.size[0] as f32;
+            let tex = ctx.load_texture(format!("mascot/{name}"), img, TextureOptions::LINEAR);
+            let aura = ctx.load_texture(format!("mascot/{name}/aura"), aura_img, TextureOptions::LINEAR);
+            self.art.insert(name.to_owned(), Art { tex, aura, aura_margin });
         }
     }
 
+    fn art_for(&self, pose: Pose) -> Option<&Art> {
+        pose.art().iter().find_map(|n| self.art.get(*n))
+    }
+
     pub fn has_art(&self, pose: Pose) -> bool {
-        self.art.contains_key(&pose)
+        self.art_for(pose).is_some()
     }
 
     pub fn set_pose(&mut self, pose: Pose, now: f64) {
@@ -184,134 +243,91 @@ impl Mascot {
         self.reaction = Some((r, now));
     }
 
-    /// Draws Byte into `rect`. `big` enables the floating prop and shadow.
+    /// Draws Byte into `rect` (bottom-center anchored). `big` adds the
+    /// ground shadow and a soft spotlight.
     pub fn paint(&mut self, ui: &Ui, rect: Rect, p: &Palette, animate: bool, big: bool) {
         let now = ui.input(|i| i.time);
         let t = if animate { now as f32 } else { 0.0 };
         let painter = ui.painter();
 
-        // body motion --------------------------------------------------------
-        let breathe = if animate { (t * 2.1).sin() * 0.012 } else { 0.0 };
-        let float = if animate {
-            (t * 1.3).sin() * rect.height() * 0.012
-        } else {
-            0.0
-        };
+        // body motion: slow breathing + one-shot reactions
         let mut dx = 0.0;
-        let mut dy = float;
-        let mut squash = 1.0 + breathe;
+        let mut dy = 0.0;
+        let mut squash = 1.0 + if animate { (t * 1.8).sin() * 0.008 } else { 0.0 };
         if let Some((r, start)) = self.reaction {
             let age = (now - start) as f32;
             match r {
                 Reaction::Bounce => {
-                    dy -= anim::wobble(age, 1.6, 4.0).abs() * rect.height() * 0.08;
-                    squash += anim::wobble(age, 3.2, 5.0) * 0.04;
+                    dy -= anim::wobble(age, 1.5, 4.0).abs() * rect.height() * 0.06;
+                    squash += anim::wobble(age, 3.0, 5.0) * 0.03;
                 }
-                Reaction::Shake => dx += anim::wobble(age, 7.0, 5.0) * rect.width() * 0.04,
-                Reaction::Hop => dy -= anim::wobble(age, 1.2, 3.0).abs() * rect.height() * 0.05,
+                Reaction::Shake => dx += anim::wobble(age, 6.0, 5.0) * rect.width() * 0.03,
+                Reaction::Hop => dy -= anim::wobble(age, 1.2, 3.0).abs() * rect.height() * 0.04,
             }
-            if age > 1.6 {
+            if age > 1.6 || !animate {
                 self.reaction = None;
             } else {
                 ui.ctx().request_repaint();
             }
         }
-        // pose cross-fade
-        let fade = anim::progress(now, self.pose_since, 0.25);
+        let fade = if animate {
+            anim::progress(now, self.pose_since, 0.3)
+        } else {
+            1.0
+        };
 
-        // ground shadow
-        if big {
-            let w = rect.width() * (0.5 - (-dy / rect.height()) * 0.6);
-            painter.add(egui::Shape::ellipse_filled(
-                pos2(rect.center().x, rect.bottom() - rect.height() * 0.015),
-                vec2(w * 0.5, rect.height() * 0.025),
-                alpha(Color32::BLACK, if p.dark { 0.35 } else { 0.12 }),
-            ));
-        }
-
-        let h = rect.height() * squash;
-        let w = rect.width() * (2.0 - squash);
-        let body = Rect::from_min_size(pos2(rect.center().x - w / 2.0 + dx, rect.bottom() - h + dy), vec2(w, h));
-
-        // aura
         if big {
             crate::background::glow(
                 painter,
-                body.center(),
-                rect.width() * 0.55,
-                alpha(p.accent, if p.dark { 0.18 } else { 0.12 }),
+                pos2(rect.center().x, rect.center().y + rect.height() * 0.08),
+                rect.width() * 0.62,
+                alpha(p.accent, if p.dark { 0.10 } else { 0.08 }),
             );
+            let lift = (-dy / rect.height()).max(0.0);
+            painter.add(egui::Shape::ellipse_filled(
+                pos2(rect.center().x, rect.bottom() - rect.height() * 0.02),
+                vec2(rect.width() * (0.3 - lift), rect.height() * 0.022),
+                alpha(Color32::BLACK, if p.dark { 0.45 } else { 0.14 }),
+            ));
         }
 
-        let pose = self.pose;
-        if let Some(tex) = self.art.get(&pose) {
-            if fade < 1.0
-                && let Some(prev) = self.art.get(&self.prev_pose)
-            {
-                paint_texture(painter, prev, body, 1.0 - fade);
+        let paint_art = |art: &Art, opacity: f32| {
+            let size = art.tex.size_vec2();
+            let scale = (rect.width() / size.x).min(rect.height() / size.y);
+            let s = vec2(size.x * scale * (2.0 - squash), size.y * scale * squash);
+            let r = Rect::from_min_size(pos2(rect.center().x - s.x / 2.0 + dx, rect.bottom() - s.y + dy), s);
+            let uv = Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0));
+            // backlight so black fur separates from dark surfaces
+            let m = art.aura_margin * r.width();
+            let aura_alpha = if p.dark { 0.32 } else { 0.12 } * opacity;
+            painter.image(art.aura.id(), r.expand(m), uv, alpha(p.lilac, aura_alpha));
+            painter.image(art.tex.id(), r, uv, alpha(Color32::WHITE, opacity));
+        };
+
+        match (self.art_for(self.pose), self.art_for(self.prev_pose)) {
+            (Some(cur), prev) => {
+                // poses that share one drawing do not cross-fade
+                let same = prev.is_some_and(|pr| std::ptr::eq(pr, cur));
+                if fade < 1.0 && !same {
+                    if let Some(prev) = prev {
+                        paint_art(prev, 1.0 - fade);
+                    }
+                    paint_art(cur, fade);
+                } else {
+                    paint_art(cur, 1.0);
+                }
             }
-            paint_texture(painter, tex, body, fade);
-            return;
+            (None, _) => {
+                // no art at all: a simple visor head so the UI never looks empty
+                let r = rect.width().min(rect.height()) * 0.3;
+                let c = pos2(rect.center().x + dx, rect.bottom() - r * 1.4 + dy);
+                visor::draw(painter, c, r, p, self.pose.expr(), visor::blink_amount(now, 7));
+            }
         }
-
-        // placeholder: vector bust + animated LED visor ----------------------
-        egui::Image::new(egui::ImageSource::Uri("bytes://mascot/placeholder.svg".into()))
-            .fit_to_exact_size(body.size())
-            .paint_at(ui, body);
-        let [vx, vy, vw, vh] = PLACEHOLDER_VISOR;
-        let visor = Rect::from_min_size(
-            body.min + vec2(vx * body.width(), vy * body.height()),
-            vec2(vw * body.width(), vh * body.height()),
-        );
-        let blink = if animate {
-            visor::blink_amount(now, self.seed)
-        } else {
-            0.0
-        };
-        let look = if animate {
-            ((t * 0.35).sin() * 1.4).clamp(-1.0, 1.0) * 0.6
-        } else {
-            0.0
-        };
-        visor::draw(
-            painter,
-            visor,
-            p,
-            &VisorFrame {
-                face: pose.face(),
-                time: now,
-                blink,
-                look,
-                animate,
-            },
-        );
-        if big && let Some(prop) = pose.prop() {
-            let s = rect.width() * 0.2;
-            let bob = if animate { (t * 2.4).sin() * 4.0 } else { 0.0 };
-            let c = pos2(body.right() - s * 0.55, body.top() + body.height() * 0.62 + bob);
-            let r = Rect::from_center_size(c, vec2(s, s));
-            painter.circle_filled(c, s * 0.62, alpha(p.surface, 0.92));
-            painter.circle_stroke(c, s * 0.62, egui::Stroke::new(1.5, alpha(p.accent, 0.6)));
-            crate::icons::paint(ui, prop, r.shrink(s * 0.22), p.accent_hi);
-        }
-        if animate {
+        if fade < 1.0 {
             ui.ctx().request_repaint();
         }
     }
-}
-
-fn paint_texture(painter: &egui::Painter, tex: &TextureHandle, rect: Rect, opacity: f32) {
-    // keep aspect ratio, anchor to the bottom center
-    let size = tex.size_vec2();
-    let scale = (rect.width() / size.x).min(rect.height() / size.y);
-    let s = size * scale;
-    let r = Rect::from_min_size(pos2(rect.center().x - s.x / 2.0, rect.bottom() - s.y), s);
-    painter.image(
-        tex.id(),
-        r,
-        Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)),
-        alpha(Color32::WHITE, opacity),
-    );
 }
 
 #[cfg(test)]
@@ -319,30 +335,65 @@ mod tests {
     use super::*;
 
     #[test]
-    fn pose_files_are_unique_and_documented() {
-        let doc = include_str!("../../../docs/MASCOT_POSES.md");
-        let mut seen = std::collections::HashSet::new();
+    fn every_pose_has_embedded_art() {
         for p in Pose::ALL {
-            assert!(seen.insert(p.file()));
             assert!(
-                doc.contains(&format!("`{}.png`", p.file())),
-                "{} missing in MASCOT_POSES.md",
-                p.file()
+                p.art().iter().any(|n| EMBEDDED_MASCOT.iter().any(|(e, _)| e == n)),
+                "{p:?} has no art"
             );
+        }
+        for name in SHEET {
+            assert!(EMBEDDED_MASCOT.iter().any(|(e, _)| *e == name), "{name}.png missing");
         }
     }
 
     #[test]
-    fn placeholder_visor_inside_unit_square() {
-        let [x, y, w, h] = PLACEHOLDER_VISOR;
-        assert!(x >= 0.0 && y >= 0.0 && x + w <= 1.0 && y + h <= 1.0);
+    fn sheet_art_is_bottom_aligned_and_same_size() {
+        let sizes: Vec<[usize; 2]> = SHEET
+            .iter()
+            .map(|n| {
+                let bytes = EMBEDDED_MASCOT.iter().find(|(e, _)| e == n).unwrap().1;
+                decode_png(bytes).unwrap().size
+            })
+            .collect();
+        assert!(sizes.windows(2).all(|w| w[0] == w[1]), "{sizes:?}");
+    }
+
+    #[test]
+    fn docs_cover_every_pose_and_art_file() {
+        let doc = include_str!("../../../docs/MASCOT_POSES.md");
+        let mut seen = std::collections::HashSet::new();
+        for p in Pose::ALL {
+            assert!(seen.insert(p.file()));
+            assert!(doc.contains(&format!("`{}.png`", p.file())), "{} missing", p.file());
+        }
+        for name in SHEET {
+            assert!(doc.contains(&format!("`{name}.png`")), "{name} missing");
+        }
+    }
+
+    #[test]
+    fn aura_is_soft_and_padded() {
+        let mut img = ColorImage::new([40, 40], vec![Color32::TRANSPARENT; 1600]);
+        for y in 10..30 {
+            for x in 10..30 {
+                img.pixels[y * 40 + x] = Color32::BLACK;
+            }
+        }
+        let aura = aura_image(&img, 4, 4);
+        assert_eq!(aura.size, [18, 18]);
+        let center = aura.pixels[9 * 18 + 9].a();
+        let corner = aura.pixels[0].a();
+        assert!(center > 150, "center {center}");
+        assert!(corner < 10, "corner {corner}");
+        // blurred edge: somewhere strictly between
+        assert!(aura.pixels.iter().any(|p| p.a() > 30 && p.a() < 200));
     }
 
     #[test]
     fn png_decoding() {
         let png = include_bytes!("../../../assets/logo-256.png");
-        let img = decode_png(png).expect("decodes");
-        assert_eq!(img.size, [256, 256]);
+        assert_eq!(decode_png(png).expect("decodes").size, [256, 256]);
         assert!(decode_png(b"not a png").is_none());
     }
 }

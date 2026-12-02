@@ -501,20 +501,22 @@ impl TunerApp {
         }
 
         let full = ui.max_rect();
-        background::paint(ui.painter(), full, &p, now, self.settings.animations);
+        background::paint(ui.painter(), full, &p);
         if self.settings.animations {
-            ctx.request_repaint_after(std::time::Duration::from_millis(33));
+            // gentle idle motion of Byte only — a low frame rate is enough
+            ctx.request_repaint_after(std::time::Duration::from_millis(66));
         }
 
         egui::Panel::left("sidebar")
             .exact_size(SIDEBAR_W)
             .resizable(false)
-            .frame(
-                Frame::new()
-                    .fill(alpha(p.sidebar, 0.92))
-                    .inner_margin(Margin::symmetric(14, 16)),
-            )
+            .frame(Frame::new().fill(p.sidebar).inner_margin(Margin::symmetric(14, 16)))
             .show(ui, |ui| self.sidebar(ui, now));
+        ui.painter().vline(
+            full.left() + SIDEBAR_W - 0.5,
+            full.y_range(),
+            Stroke::new(1.0, p.border),
+        );
 
         egui::CentralPanel::default()
             .frame(Frame::new().inner_margin(Margin {
@@ -595,14 +597,16 @@ impl TunerApp {
         // logo
         ui.horizontal(|ui| {
             let (r, _) = ui.allocate_exact_size(Vec2::splat(44.0), Sense::hover());
-            let bob = if self.settings.animations {
-                ((now * 1.6).sin() * 1.5) as f32
+            let blink = if self.settings.animations {
+                crate::visor::blink_amount(now, 5)
             } else {
                 0.0
             };
-            egui::Image::new(egui::ImageSource::Uri("bytes://logo.svg".into()))
-                .fit_to_exact_size(r.size())
-                .paint_at(ui, r.translate(vec2(0.0, bob)));
+            let expr = match self.mascot.pose.expr() {
+                crate::visor::Expr::Neutral if blink > 0.5 => crate::visor::Expr::Sleep,
+                e => e,
+            };
+            crate::visor::head(ui.painter(), r.center() + vec2(0.0, 6.0), 15.0, &p, expr, blink);
             ui.vertical(|ui| {
                 ui.add_space(2.0);
                 ui.horizontal(|ui| {
@@ -685,16 +689,14 @@ impl TunerApp {
             );
             let pill = Rect::from_min_size(pos2(r.left(), y), r.size());
             let clip = ui.clip_rect();
-            let mut shapes = vec![
-                Shape::rect_filled(pill.expand(2.0), 13.0, alpha(p.accent, 0.08)),
-                Shape::rect_filled(pill, 11.0, alpha(p.accent, if p.dark { 0.2 } else { 0.14 })),
-            ];
             let bar = Rect::from_min_size(
-                pos2(pill.left() + 2.0, pill.top() + 9.0),
-                vec2(3.0, pill.height() - 18.0),
+                pos2(pill.left() + 2.0, pill.top() + 8.0),
+                vec2(3.0, pill.height() - 16.0),
             );
-            shapes.push(Shape::rect_filled(bar.expand(2.0), 3.0, alpha(p.glow, 0.25)));
-            shapes.push(Shape::rect_filled(bar, 2.0, p.glow));
+            let shapes = vec![
+                Shape::rect_filled(pill, 9.0, alpha(p.accent, if p.dark { 0.16 } else { 0.11 })),
+                Shape::rect_filled(bar, 1.5, p.accent),
+            ];
             if clip.intersects(pill) {
                 painter.set(pill_idx, Shape::Vec(shapes));
             }
@@ -860,14 +862,13 @@ impl TunerApp {
             let (r, _) = ui.allocate_exact_size(Vec2::splat(46.0), Sense::hover());
             let danger = self.page == Page::Category(Category::Security) && self.search.is_empty();
             let c = if danger { p.danger } else { p.accent };
-            ui.painter().rect(
-                r,
-                14.0,
-                alpha(c, 0.14),
-                Stroke::new(1.0, alpha(c, 0.45)),
-                StrokeKind::Inside,
+            ui.painter()
+                .rect(r, 12.0, p.surface, Stroke::new(1.0, p.border), StrokeKind::Inside);
+            ui.painter().rect_filled(
+                Rect::from_min_size(pos2(r.left() + 10.0, r.bottom() - 3.0), vec2(r.width() - 20.0, 3.0)),
+                1.5,
+                c,
             );
-            background::glow(ui.painter(), r.center(), 34.0, alpha(c, 0.12));
             icons::paint(ui, icon, r.shrink(12.0), if danger { p.danger } else { p.accent_hi });
             ui.add_space(4.0);
             ui.vertical(|ui| {
@@ -934,29 +935,23 @@ impl TunerApp {
                 ui.set_opacity(t);
                 let painter = ui.painter();
                 painter.rect_filled(
-                    rect.translate(vec2(0.0, 8.0)).expand(2.0),
-                    20.0,
-                    alpha(Color32::BLACK, if p.dark { 0.45 } else { 0.12 }),
+                    rect.translate(vec2(0.0, 6.0)),
+                    16.0,
+                    alpha(Color32::BLACK, if p.dark { 0.4 } else { 0.1 }),
                 );
-                painter.rect(
-                    rect,
-                    18.0,
-                    p.surface,
-                    Stroke::new(1.0, alpha(p.glow, 0.5)),
-                    StrokeKind::Inside,
+                painter.rect(rect, 16.0, p.surface, Stroke::new(1.0, p.border), StrokeKind::Inside);
+                painter.rect_filled(
+                    Rect::from_min_max(
+                        pos2(rect.left() + 1.0, rect.top() + 14.0),
+                        pos2(rect.left() + 4.0, rect.bottom() - 14.0),
+                    ),
+                    2.0,
+                    p.lilac,
                 );
                 let n = self.pending.len();
                 let text = self.ta("tweaks.pending", &[("n", &n.to_string())]);
-                for i in 0..n.min(8) {
-                    let c = pos2(rect.left() + 20.0 + i as f32 * 7.0, rect.top() + 18.0);
-                    painter.rect_filled(
-                        Rect::from_center_size(c, Vec2::splat(4.0)),
-                        1.0,
-                        lerp_color(p.accent, p.glow, i as f32 / 8.0),
-                    );
-                }
                 painter.text(
-                    rect.left_center() + vec2(18.0, 6.0),
+                    rect.left_center() + vec2(20.0, 0.0),
                     Align2::LEFT_CENTER,
                     text,
                     theme::bold(14.5),
@@ -1189,16 +1184,11 @@ impl TunerApp {
             .fixed_pos(screen.min)
             .show(ctx, |ui| {
                 let (bg, _) = ui.allocate_exact_size(screen.size(), Sense::click());
-                ui.painter().rect_filled(bg, 0.0, alpha(Color32::BLACK, 0.45 * fade));
-                let card = Rect::from_center_size(screen.center(), vec2(420.0, 250.0));
-                ui.painter().rect(
-                    card,
-                    22.0,
-                    p.surface,
-                    Stroke::new(1.0, alpha(p.accent, 0.5)),
-                    StrokeKind::Inside,
-                );
-                let m = Rect::from_min_size(card.min + vec2(20.0, 30.0), vec2(130.0, 150.0));
+                ui.painter().rect_filled(bg, 0.0, alpha(Color32::BLACK, 0.5 * fade));
+                let card = Rect::from_center_size(screen.center(), vec2(440.0, 250.0));
+                ui.painter()
+                    .rect(card, 18.0, p.surface, Stroke::new(1.0, p.border), StrokeKind::Inside);
+                let m = Rect::from_min_size(card.min + vec2(18.0, 16.0), vec2(140.0, 170.0));
                 self.mascot.paint(ui, m, &p, true, false);
                 let x = card.left() + 170.0;
                 ui.painter().text(
@@ -1234,7 +1224,7 @@ impl TunerApp {
                 } else {
                     0.0
                 };
-                widgets::led_bar(ui.painter(), bar, frac, busy.total == 0, &p, now);
+                widgets::strap_bar(ui.painter(), bar, frac, busy.total == 0, &p, now);
             });
         ctx.request_repaint();
     }

@@ -31,7 +31,7 @@ pub fn show(app: &mut TunerApp, ui: &mut Ui, _now: f64) {
                 EntryKind::Reverted => ("journal.reverted", p.accent_hi),
                 EntryKind::Reset => ("journal.reset", p.accent_hi),
                 EntryKind::Failed => ("journal.failed", p.danger),
-                EntryKind::Cleanup => ("journal.cleanup", p.glow),
+                EntryKind::Cleanup => ("journal.cleanup", p.lilac),
                 EntryKind::RestorePoint => ("journal.restore_point", p.warning),
                 EntryKind::Info => ("journal.info", p.text_dim),
             };

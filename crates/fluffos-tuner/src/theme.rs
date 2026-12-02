@@ -1,5 +1,6 @@
-//! "Cyber-fluff" design tokens: colors taken from Byte — amethyst visor with
-//! pink glow, black fur with white accents — plus fonts and egui visuals.
+//! Design tokens taken from Byte's art: blue-black fur, the violet of her
+//! visor eyes, ears and straps (#8448D8). Calm and matte — no neon glows.
+//! Fonts and egui visuals live here too.
 
 use egui::{Color32, FontData, FontDefinitions, FontFamily, FontId, Stroke, Visuals};
 use fluff_core::Risk;
@@ -14,18 +15,19 @@ pub struct Palette {
     pub sidebar: Color32,
     /// Cards.
     pub surface: Color32,
-    /// Hovered / raised cards, inputs.
+    /// Hovered / raised cards, inputs, tracks.
     pub surface2: Color32,
     pub border: Color32,
     pub text: Color32,
     pub text_dim: Color32,
     pub text_faint: Color32,
-    /// Visor amethyst.
+    /// Byte's violet.
     pub accent: Color32,
+    /// Lighter violet for text and icons on dark surfaces.
     pub accent_hi: Color32,
-    /// Pink LED glow.
-    pub glow: Color32,
-    /// White fur accent.
+    /// Soft lilac, secondary accent (pending changes, second chart line).
+    pub lilac: Color32,
+    /// Light "paw pad" color (toggle knob).
     pub fur: Color32,
     /// Black fur.
     pub ink: Color32,
@@ -42,44 +44,44 @@ const fn rgb(hex: u32) -> Color32 {
 impl Palette {
     pub const DARK: Palette = Palette {
         dark: true,
-        bg: rgb(0x0D0A12),
-        sidebar: rgb(0x110D18),
-        surface: rgb(0x17121F),
-        surface2: rgb(0x211A2B),
-        border: rgb(0x2C2238),
-        text: rgb(0xEEE8F7),
-        text_dim: rgb(0xA79DB9),
-        text_faint: rgb(0x6F6582),
-        accent: rgb(0xA855F7),
-        accent_hi: rgb(0xC98BFF),
-        glow: rgb(0xFF5FD2),
-        fur: rgb(0xF5F1FA),
-        ink: rgb(0x0A080D),
-        success: rgb(0x48E5A7),
-        warning: rgb(0xFFC046),
-        danger: rgb(0xFF4D6D),
-        shadow: Color32::from_rgba_premultiplied(0, 0, 0, 120),
+        bg: rgb(0x0E0C13),
+        sidebar: rgb(0x110E17),
+        surface: rgb(0x16131D),
+        surface2: rgb(0x1E1A28),
+        border: rgb(0x2A2436),
+        text: rgb(0xECE8F4),
+        text_dim: rgb(0xA59EB6),
+        text_faint: rgb(0x6F6883),
+        accent: rgb(0x8448D8),
+        accent_hi: rgb(0xA982EC),
+        lilac: rgb(0xB7A3E6),
+        fur: rgb(0xEDE9F5),
+        ink: rgb(0x0B0910),
+        success: rgb(0x86C9AD),
+        warning: rgb(0xD8AE6C),
+        danger: rgb(0xD7697F),
+        shadow: Color32::from_rgba_premultiplied(0, 0, 0, 115),
     };
 
     pub const LIGHT: Palette = Palette {
         dark: false,
-        bg: rgb(0xF4F0FA),
-        sidebar: rgb(0xECE5F6),
+        bg: rgb(0xF2EFF7),
+        sidebar: rgb(0xE9E4F1),
         surface: rgb(0xFFFFFF),
-        surface2: rgb(0xF6F1FC),
-        border: rgb(0xE0D5F0),
-        text: rgb(0x1B1325),
-        text_dim: rgb(0x5E5470),
-        text_faint: rgb(0x988EAB),
-        accent: rgb(0x8B3DF0),
-        accent_hi: rgb(0xA855F7),
-        glow: rgb(0xE0349F),
+        surface2: rgb(0xF5F2FA),
+        border: rgb(0xDCD4E8),
+        text: rgb(0x16131D),
+        text_dim: rgb(0x58516A),
+        text_faint: rgb(0x938BA5),
+        accent: rgb(0x6E35C4),
+        accent_hi: rgb(0x7E45D6),
+        lilac: rgb(0x9A7DD6),
         fur: rgb(0xFFFFFF),
-        ink: rgb(0x1B1325),
-        success: rgb(0x12A877),
-        warning: rgb(0xC97F00),
-        danger: rgb(0xE0294D),
-        shadow: Color32::from_rgba_premultiplied(60, 30, 90, 40),
+        ink: rgb(0x16131D),
+        success: rgb(0x3B8F6F),
+        warning: rgb(0xA8741F),
+        danger: rgb(0xBE4560),
+        shadow: Color32::from_rgba_premultiplied(22, 14, 38, 30),
     };
 
     /// Smoothly blends two palettes (used for the animated theme switch).
@@ -97,7 +99,7 @@ impl Palette {
             text_faint: l(a.text_faint, b.text_faint),
             accent: l(a.accent, b.accent),
             accent_hi: l(a.accent_hi, b.accent_hi),
-            glow: l(a.glow, b.glow),
+            lilac: l(a.lilac, b.lilac),
             fur: l(a.fur, b.fur),
             ink: l(a.ink, b.ink),
             success: l(a.success, b.success),
@@ -115,9 +117,14 @@ impl Palette {
         }
     }
 
-    /// Color used for LED pixels of the visor face.
-    pub fn led(&self) -> Color32 {
-        if self.dark { rgb(0xD9A8FF) } else { rgb(0xB15CFF) }
+    /// Violet of Byte's visor eyes (smooth face drawings).
+    pub fn eyes(&self) -> Color32 {
+        if self.dark { rgb(0x9C5CF0) } else { rgb(0x8448D8) }
+    }
+
+    /// Dark glass of the visor.
+    pub fn visor(&self) -> Color32 {
+        rgb(0x0B0910)
     }
 }
 

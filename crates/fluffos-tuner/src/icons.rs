@@ -63,9 +63,9 @@ icons!(
     "layers",
 );
 
-pub const LOGO: &[u8] = include_bytes!("../../../assets/icons/logo.svg");
+/// App icon (Byte's head on a black-purple tile), built by tools/make_art.py.
 pub const LOGO_PNG: &[u8] = include_bytes!("../../../assets/logo-256.png");
-pub const MASCOT_PLACEHOLDER: &[u8] = include_bytes!("../../../assets/mascot/placeholder.svg");
+pub const LOGO_URI: &str = "bytes://logo.png";
 
 fn uri(name: &str) -> String {
     format!("bytes://icons/{name}.svg")
@@ -79,8 +79,7 @@ pub fn install(ctx: &egui::Context) {
         let svg = String::from_utf8_lossy(bytes).replace("currentColor", "#ffffff");
         ctx.include_bytes(uri(name), svg.into_bytes());
     }
-    ctx.include_bytes("bytes://logo.svg", LOGO);
-    ctx.include_bytes("bytes://mascot/placeholder.svg", MASCOT_PLACEHOLDER);
+    ctx.include_bytes(LOGO_URI, LOGO_PNG);
 }
 
 pub fn exists(name: &str) -> bool {

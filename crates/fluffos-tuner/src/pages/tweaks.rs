@@ -12,7 +12,7 @@ use fluff_core::{Category, Restart, Risk, Tweak, TweakStatus, catalog};
 pub fn category(app: &mut TunerApp, ui: &mut Ui, cat: Category, now: f64) {
     let p = app.palette;
     if cat == Category::Security {
-        danger_banner(app, ui, now);
+        danger_banner(app, ui);
         ui.add_space(12.0);
     }
     let (a, n) = app.category_counts(cat);
@@ -96,48 +96,37 @@ pub fn search(app: &mut TunerApp, ui: &mut Ui, now: f64) {
     }
 }
 
-fn danger_banner(app: &TunerApp, ui: &mut Ui, now: f64) {
+fn danger_banner(app: &TunerApp, ui: &mut Ui) {
     let p = app.palette;
-    let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 58.0), Sense::hover());
+    let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 56.0), Sense::hover());
     let banner = app.t("danger.banner");
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, &banner));
-    let painter = ui.painter().with_clip_rect(r);
-    painter.rect_filled(r, 14.0, alpha(p.danger, 0.10));
-    // scrolling hazard stripes along the top edge
-    let shift = if app.settings.animations {
-        ((now * 18.0) % 24.0) as f32
-    } else {
-        0.0
-    };
-    let stripe_h = 6.0;
-    let mut x = r.left() - 24.0 + shift;
-    while x < r.right() {
-        let poly = vec![
-            pos2(x, r.top() + stripe_h),
-            pos2(x + 8.0, r.top()),
-            pos2(x + 16.0, r.top()),
-            pos2(x + 8.0, r.top() + stripe_h),
-        ];
-        painter.add(egui::Shape::convex_polygon(poly, alpha(p.danger, 0.5), Stroke::NONE));
-        x += 24.0;
-    }
-    painter.rect_stroke(
+    let painter = ui.painter();
+    painter.rect(
         r,
-        14.0,
-        Stroke::new(1.0, alpha(p.danger, 0.4)),
+        12.0,
+        alpha(p.danger, 0.08),
+        Stroke::new(1.0, alpha(p.danger, 0.35)),
         egui::StrokeKind::Inside,
+    );
+    // a "strap" on the left edge, like the card accents
+    painter.rect_filled(
+        egui::Rect::from_min_max(
+            pos2(r.left() + 1.0, r.top() + 12.0),
+            pos2(r.left() + 4.0, r.bottom() - 12.0),
+        ),
+        2.0,
+        p.danger,
     );
     icons::paint(
         ui,
         "danger",
-        Rect::from_min_size(r.left_center() + vec2(16.0, -9.0), Vec2::splat(20.0)),
+        Rect::from_min_size(r.left_center() + vec2(18.0, -9.0), Vec2::splat(18.0)),
         p.danger,
     );
-    let galley = ui
-        .painter()
-        .layout(app.t("danger.banner"), theme::bold(13.5), p.text, r.width() - 70.0);
+    let galley = ui.painter().layout(banner, theme::bold(13.5), p.text, r.width() - 70.0);
     ui.painter().galley(
-        pos2(r.left() + 48.0, r.center().y - galley.size().y / 2.0 + 2.0),
+        pos2(r.left() + 48.0, r.center().y - galley.size().y / 2.0),
         galley,
         p.text,
     );
@@ -147,7 +136,7 @@ fn status_text(app: &TunerApp, s: Option<&TweakStatus>) -> (String, egui::Color3
     let p = app.palette;
     match s {
         None => (app.t("status.scanning"), p.text_faint),
-        Some(TweakStatus::Applied) => (app.t("status.applied"), p.success),
+        Some(TweakStatus::Applied) => (app.t("status.applied"), p.accent),
         Some(TweakStatus::NotApplied) => (app.t("status.not_applied"), p.text_faint),
         Some(TweakStatus::Partial) => (app.t("status.partial"), p.warning),
         Some(TweakStatus::Unsupported) => (app.t("status.unsupported"), p.text_faint),
@@ -186,7 +175,7 @@ pub fn tweak_card(app: &mut TunerApp, ui: &mut Ui, t: &'static Tweak, index: usi
     ui.add_space((1.0 - enter) * 10.0);
 
     let accent = match (pending, t.risk) {
-        (true, _) => Some(p.glow),
+        (true, _) => Some(p.lilac),
         (false, Risk::Dangerous) => Some(p.danger),
         _ => None,
     };
@@ -194,15 +183,14 @@ pub fn tweak_card(app: &mut TunerApp, ui: &mut Ui, t: &'static Tweak, index: usi
     let card = widgets::card(ui, Id::unique(("tweak", &t.id)), &p, true, accent, |ui| {
         ui.set_opacity(if unsupported { 0.55 } else { enter });
         ui.horizontal(|ui| {
-            // status LED
-            let (led, _) = ui.allocate_exact_size(vec2(16.0, 36.0), Sense::hover());
+            // status dot: violet when applied
+            let (dot, _) = ui.allocate_exact_size(vec2(16.0, 36.0), Sense::hover());
             let (_, color) = status_text(app, status.as_ref());
-            widgets::status_led(
+            widgets::status_dot(
                 ui.painter(),
-                led.center(),
-                if applied { p.success } else { color },
+                dot.center(),
+                if applied { p.accent } else { color },
                 applied,
-                now,
             );
             let right_w = 250.0;
             ui.vertical(|ui| {

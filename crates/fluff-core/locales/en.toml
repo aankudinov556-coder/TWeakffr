@@ -162,7 +162,7 @@ mascot_folder = "Custom mascot art: drop PNGs into the mascot folder"
 title = "About"
 version = "Version {v}"
 text = "FluffOS Tuner is an open-source tweaker for Windows 11. Every change is reversible: the original state is saved before applying, and the stock Windows value of every tweak is known."
-mascot = "Mascot Byte is a protogen girl with an amethyst visor."
+mascot = "Mascot Byte is a protogen girl with cat ears, black fur and a violet visor."
 fonts = "Fonts: Comfortaa, Manrope, JetBrains Mono (SIL OFL 1.1)."
 license = "MIT license"
 

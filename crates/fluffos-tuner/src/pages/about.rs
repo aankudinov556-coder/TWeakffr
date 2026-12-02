@@ -1,5 +1,5 @@
 use crate::app::TunerApp;
-use crate::theme::{self, alpha};
+use crate::theme;
 use crate::widgets;
 use egui::{Id, Sense, Ui, vec2};
 
@@ -8,7 +8,6 @@ pub fn show(app: &mut TunerApp, ui: &mut Ui, _now: f64) {
     widgets::card(ui, Id::unique("about"), &p, false, None, |ui| {
         ui.horizontal(|ui| {
             let (r, _) = ui.allocate_exact_size(vec2(150.0, 170.0), Sense::hover());
-            crate::background::glow(ui.painter(), r.center(), 110.0, alpha(p.accent, 0.12));
             let animate = app.settings.animations;
             app.mascot.paint(ui, r, &p, animate, true);
             ui.add_space(12.0);
@@ -30,7 +29,7 @@ pub fn show(app: &mut TunerApp, ui: &mut Ui, _now: f64) {
                 ui.add_space(10.0);
                 widgets::text(ui, &app.t("about.text"), theme::body(14.0), p.text_dim);
                 ui.add_space(8.0);
-                widgets::text(ui, &app.t("about.mascot"), theme::body(13.0), p.glow);
+                widgets::text(ui, &app.t("about.mascot"), theme::body(13.0), p.lilac);
                 widgets::text(ui, &app.t("about.fonts"), theme::body(12.5), p.text_faint);
                 widgets::text(ui, &app.t("about.license"), theme::body(12.5), p.text_faint);
             });

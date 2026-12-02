@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """FluffOS Tuner icon generator.
 
-Generates the whole UI icon set (24x24, stroke based, `currentColor`) plus the
-colored app logo from geometry defined in this file. Signature detail of the
-set: square "LED pixels" — the dot-matrix look of a protogen visor.
+Generates the UI icon set (24x24, stroke based, `currentColor`) from geometry
+defined in this file. Signature detail of the set: round "beans" — the paw
+pads and headphone studs of Byte. The app icon itself is built from the
+character art by tools/make_art.py.
 
 Usage:
-    python3 tools/gen_icons.py            # writes assets/icons/*.svg + logo
-    python3 tools/gen_icons.py --raster   # also renders app.ico / PNGs / preview
-                                          # (needs rsvg-convert + ImageMagick)
+    python3 tools/gen_icons.py            # writes assets/icons/*.svg
+    python3 tools/gen_icons.py --raster   # also renders docs/icons-preview.png
+                                          # (needs rsvg-convert)
 """
 
 from __future__ import annotations
@@ -34,11 +35,8 @@ def f(v: float) -> str:
 
 
 def px(x: float, y: float, s: float = 2.0) -> str:
-    """A filled LED pixel (rounded square) centered at x, y."""
-    return (
-        f'<rect x="{f(x - s / 2)}" y="{f(y - s / 2)}" width="{f(s)}" height="{f(s)}" '
-        f'rx="{f(s * 0.22)}" fill="currentColor" stroke="none"/>'
-    )
+    """A filled round "bean" (paw pad / headphone stud) centered at x, y."""
+    return f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(s * 0.5)}" fill="currentColor" stroke="none"/>'
 
 
 def path(d: str, **attrs: str) -> str:
@@ -122,12 +120,13 @@ SHIELD = "M12 2.8 4.6 5.6v5.6c0 4.6 3.1 8.3 7.4 9.9 4.3-1.6 7.4-5.3 7.4-9.9V5.6z
 
 ICON_SET: dict[str, list[str]] = {
     # --- navigation -------------------------------------------------------
+    # Byte's head: cat ears, round visor with ^ ^ eyes, headphone stud
     "visor": [
-        path("M6.3 8.2 5 3.4l4.4 2.4M17.7 8.2 19 3.4l-4.4 2.4"),
-        path("M4 13.5C4 8.8 7.6 5.6 12 5.6s8 3.2 8 7.9v.8c0 3.6-2.9 6.2-6.4 6.2h-3.2C6.9 20.5 4 17.9 4 14.3z"),
-        path("M8.2 10.4h7.6a2.6 2.6 0 0 1 2.6 2.6v.2a3 3 0 0 1-3 3H8.6a3 3 0 0 1-3-3V13a2.6 2.6 0 0 1 2.6-2.6z"),
-        px(9.4, 13.1, 1.7),
-        px(14.6, 13.1, 1.7),
+        path("M6.4 8.4 5.4 3.4l4.5 2.7M17.6 8.4l1-5-4.5 2.7"),
+        circle(12, 13.2, 7.6),
+        '<ellipse cx="12.6" cy="13.8" rx="4.6" ry="3.7"/>',
+        path("M10 14.5q.85-1.2 1.7 0M13.5 14.5q.85-1.2 1.7 0", stroke_width="1.4"),
+        px(4.4, 13.2, 2.4),
     ],
     "sparkle": [star4(10.5, 13, 8), star4(18.5, 5.5, 2.6, 0.2)],
     "bolt": [path("M13.2 2.5 5 13.2h6.3l-1 8.3 8.2-10.8h-6.3z"), px(19.8, 4.2, 1.7)],
@@ -234,139 +233,10 @@ def write_icons() -> list[str]:
     return names
 
 
-# ----------------------------------------------------------------- logo
-
-
-def led_pattern(cx: float, cy: float, cells: list[tuple[int, int]], cell: float, color: str) -> str:
-    out = []
-    for gx, gy in cells:
-        x = cx + gx * cell - cell * 0.42
-        y = cy + gy * cell - cell * 0.42
-        out.append(
-            f'<rect x="{f(x)}" y="{f(y)}" width="{f(cell * 0.84)}" height="{f(cell * 0.84)}" '
-            f'rx="{f(cell * 0.2)}" fill="{color}"/>'
-        )
-    return "".join(out)
-
-
-def logo_svg(backdrop: bool = True) -> str:
-    """Byte's head: black fur, white accents, amethyst visor with ^ ^ LED eyes."""
-    happy_eye = [(-2, 1), (-1, 0), (0, -1), (1, 0), (2, 1)]
-    mouth = [(-2, 0), (-1, 1), (0, 0), (1, 1), (2, 0)]
-    cell = 7.2
-    leds = (
-        led_pattern(101, 123, happy_eye, cell, "url(#led)")
-        + led_pattern(155, 123, happy_eye, cell, "url(#led)")
-        + led_pattern(128, 152, mouth, 5.4, "#ff6ad5")
-    )
-    bg = (
-        '<rect x="8" y="8" width="240" height="240" rx="58" fill="url(#bg)"/>'
-        '<rect x="8.5" y="8.5" width="239" height="239" rx="57.5" fill="none" stroke="#3b2a55" stroke-width="1"/>'
-        '<circle cx="128" cy="132" r="96" fill="url(#halo)"/>'
-        if backdrop
-        else ""
-    )
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-<defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#2b1846"/><stop offset="1" stop-color="#100a1a"/>
-  </linearGradient>
-  <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
-    <stop offset="0" stop-color="#a855f7" stop-opacity="0.35"/><stop offset="1" stop-color="#a855f7" stop-opacity="0"/>
-  </radialGradient>
-  <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#2a2233"/><stop offset="1" stop-color="#0d0a12"/>
-  </linearGradient>
-  <linearGradient id="visor" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#1d1030"/><stop offset="1" stop-color="#07040c"/>
-  </linearGradient>
-  <linearGradient id="led" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#e9c8ff"/><stop offset="1" stop-color="#b15cff"/>
-  </linearGradient>
-  <linearGradient id="inner" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#c38bff"/><stop offset="1" stop-color="#7c3aed"/>
-  </linearGradient>
-  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
-    <feGaussianBlur stdDeviation="4.5" result="b"/>
-    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-  </filter>
-</defs>
-{bg}
-<!-- ears -->
-<path d="M62 112 46 34c-1-6 4-10 9-7l58 45z" fill="url(#fur)" stroke="#3b2f48" stroke-width="2" stroke-linejoin="round"/>
-<path d="M194 112 210 34c1-6-4-10-9-7l-58 45z" fill="url(#fur)" stroke="#3b2f48" stroke-width="2" stroke-linejoin="round"/>
-<path d="M66 92 57 44l36 30z" fill="url(#inner)" opacity="0.9"/>
-<path d="M190 92 199 44l-36 30z" fill="url(#inner)" opacity="0.9"/>
-<path d="M50 40l-3-11c4-4 9-3 11 0z" fill="#f3eefb"/>
-<path d="M206 40l3-11c-4-4-9-3-11 0z" fill="#f3eefb"/>
-<!-- head -->
-<path d="M44 132c0-48 36-78 84-78s84 30 84 78v12c0 42-36 70-84 70s-84-28-84-70z" fill="url(#fur)" stroke="#3b2f48" stroke-width="2"/>
-<!-- cheek fluff (white accents) -->
-<path d="M46 150l-14 6 13 5-11 10 16 1-7 12 18-6" fill="#f3eefb" stroke="#f3eefb" stroke-width="2" stroke-linejoin="round"/>
-<path d="M210 150l14 6-13 5 11 10-16 1 7 12-18-6" fill="#f3eefb" stroke="#f3eefb" stroke-width="2" stroke-linejoin="round"/>
-<path d="M104 206c8 10 16 14 24 14s16-4 24-14l-12 3-12-8-12 8z" fill="#f3eefb"/>
-<!-- visor -->
-<path d="M74 100h108c12 0 20 8 20 20v20c0 22-18 38-40 38h-68c-22 0-40-16-40-38v-20c0-12 8-20 20-20z" fill="url(#visor)" stroke="#8b5cf6" stroke-width="3"/>
-<path d="M82 108h40" stroke="#ffffff" stroke-opacity="0.18" stroke-width="5" stroke-linecap="round"/>
-<g filter="url(#glow)">{leds}</g>
-</svg>
-"""
-
-
-def mascot_placeholder_svg() -> str:
-    """Placeholder bust of Byte with an EMPTY visor: the app draws animated LED
-    expressions on top (visor rect in normalized coords is documented in
-    MASCOT_POSES.md and hardcoded in mascot.rs: 0.30, 0.33, 0.40, 0.235)."""
-    head = logo_svg(False)
-    defs = head.split("<defs>", 1)[1].split("</defs>", 1)[0]
-    body = head.split("</defs>", 1)[1].rsplit("</svg>", 1)[0]
-    # drop the LED face and the visor highlight: the app animates its own
-    body = body.split('<g filter="url(#glow)">', 1)[0]
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-<defs>{defs}
-  <linearGradient id="hoodie" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#231b2e"/><stop offset="1" stop-color="#0f0b15"/>
-  </linearGradient>
-</defs>
-<!-- tail -->
-<path d="M196 250c26-10 44-34 40-62-2-14-12-22-20-18 6 14 2 32-12 44-8 7-14 14-16 24z" fill="url(#fur)" stroke="#3b2f48" stroke-width="2"/>
-<path d="M228 176c-4-6-10-8-14-6 3 4 5 9 5 14 4-2 7-5 9-8z" fill="#f3eefb"/>
-<!-- body -->
-<path d="M56 256c2-50 32-84 72-84s70 34 72 84z" fill="url(#hoodie)" stroke="#3b2f48" stroke-width="2"/>
-<path d="M98 178l10 18 10-11 10 13 10-13 10 11 10-18c-10-5-20-7-30-7s-20 2-30 7z" fill="#f3eefb"/>
-<rect x="80" y="222" width="96" height="7" rx="3.5" fill="#a855f7" opacity="0.85"/>
-<rect x="80" y="222" width="96" height="7" rx="3.5" fill="#ff5fd2" opacity="0.35"/>
-<g transform="translate(28 4) scale(0.78)">{body}</g>
-</svg>
-"""
-
-
-def write_logo() -> None:
-    mascot_dir = os.path.join(ROOT, "assets", "mascot")
-    os.makedirs(mascot_dir, exist_ok=True)
-    with open(os.path.join(mascot_dir, "placeholder.svg"), "w", encoding="utf-8") as fh:
-        fh.write(mascot_placeholder_svg())
-    with open(os.path.join(ICONS, "logo.svg"), "w", encoding="utf-8") as fh:
-        fh.write(logo_svg(True))
-    with open(os.path.join(ICONS, "logo_head.svg"), "w", encoding="utf-8") as fh:
-        fh.write(logo_svg(False))
-
-
 # ----------------------------------------------------------------- raster
 
 
 def raster(names: list[str]) -> None:
-    assets = os.path.join(ROOT, "assets")
-    logo = os.path.join(ICONS, "logo.svg")
-    pngs = []
-    for size in (16, 24, 32, 48, 64, 128, 256):
-        out = os.path.join(assets, f"logo-{size}.png")
-        subprocess.run(["rsvg-convert", "-w", str(size), "-h", str(size), logo, "-o", out], check=True)
-        pngs.append(out)
-    subprocess.run(["convert", *pngs, os.path.join(assets, "app.ico")], check=True)
-    for p in pngs:
-        if not p.endswith("-256.png"):
-            os.remove(p)
     # preview sheet for docs
     cols = 10
     cell = 64
@@ -379,15 +249,15 @@ def raster(names: list[str]) -> None:
         with open(os.path.join(ICONS, f"{n}.svg"), encoding="utf-8") as fh:
             inner = fh.read().split(">", 1)[1].rsplit("</svg>", 1)[0]
         items.append(
-            f'<g transform="translate({x},{y}) scale(1)" color="#c084fc">'
+            f'<g transform="translate({x},{y}) scale(1)" color="#a57bea">'
             f'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
             f'stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">{inner}</svg></g>'
-            f'<text x="{x + 12}" y="{y + 44}" font-family="sans-serif" font-size="9" fill="#9a8fb0" '
+            f'<text x="{x + 12}" y="{y + 44}" font-family="sans-serif" font-size="9" fill="#a49db5" '
             f'text-anchor="middle">{n}</text>'
         )
     sheet = (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}">'
-        f'<rect width="100%" height="100%" fill="#120d19"/>{"".join(items)}</svg>'
+        f'<rect width="100%" height="100%" fill="#0e0c14"/>{"".join(items)}</svg>'
     )
     docs = os.path.join(ROOT, "docs")
     os.makedirs(docs, exist_ok=True)
@@ -399,40 +269,12 @@ def raster(names: list[str]) -> None:
     )
 
 
-def icon_from_art(src: str) -> None:
-    """Builds assets/app.ico + logo-256.png from the artist's own PNG/SVG
-    (e.g. Byte's head), replacing the provisional generated logo."""
-    assets = os.path.join(ROOT, "assets")
-    sizes = (16, 24, 32, 48, 64, 128, 256)
-    pngs = []
-    for size in sizes:
-        out = os.path.join(assets, f"logo-{size}.png")
-        if src.lower().endswith(".svg"):
-            subprocess.run(["rsvg-convert", "-w", str(size), "-h", str(size), "-a", src, "-o", out], check=True)
-        else:
-            subprocess.run(
-                ["convert", src, "-resize", f"{size}x{size}", "-background", "none",
-                 "-gravity", "center", "-extent", f"{size}x{size}", out],
-                check=True,
-            )
-        pngs.append(out)
-    subprocess.run(["convert", *pngs, os.path.join(assets, "app.ico")], check=True)
-    for p in pngs:
-        if not p.endswith("-256.png"):
-            os.remove(p)
-    print("app.ico and logo-256.png rebuilt from", src)
-
-
 def main() -> None:
-    if "--icon-from" in sys.argv:
-        icon_from_art(sys.argv[sys.argv.index("--icon-from") + 1])
-        return
     names = write_icons()
-    write_logo()
-    print(f"wrote {len(names)} icons + logo to {ICONS}")
+    print(f"wrote {len(names)} icons to {ICONS}")
     if "--raster" in sys.argv:
         raster(names)
-        print("rendered app.ico, logo-256.png and docs/icons-preview.png")
+        print("rendered docs/icons-preview.png")
 
 
 if __name__ == "__main__":

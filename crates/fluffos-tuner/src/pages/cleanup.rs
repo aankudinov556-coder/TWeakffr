@@ -59,7 +59,7 @@ pub fn show(app: &mut TunerApp, ui: &mut Ui, now: f64) {
                 if busy {
                     ui.add_space(10.0);
                     let (r, _) = ui.allocate_exact_size(vec2(ui.available_width().min(420.0), 12.0), Sense::hover());
-                    widgets::led_bar(ui.painter(), r, 0.0, true, &p, now);
+                    widgets::strap_bar(ui.painter(), r, 0.0, true, &p, now);
                     ui.ctx().request_repaint();
                 }
             });

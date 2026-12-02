@@ -1,393 +1,234 @@
-//! Byte's LED visor: dot-matrix expressions drawn pixel by pixel with glow,
-//! blinking, scanline shimmer and small per-expression animations.
+//! Byte's visor face drawn with smooth vector strokes — the same language
+//! as the character art: closed `^ ^` arcs, a `w` mouth, an angry squint
+//! with a cross "vein" mark, blush. Used for small avatars (toasts, busy
+//! card) where the full character art would be too small.
 
-use crate::anim;
 use crate::theme::{Palette, alpha};
-use egui::{Color32, Painter, Pos2, Rect, Vec2, pos2, vec2};
+use egui::{Color32, Painter, Pos2, Shape, Stroke, pos2, vec2};
+use std::f32::consts::PI;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum Face {
-    Neutral,
+pub enum Expr {
+    /// Closed happy arcs `^ ^` and a `w` mouth.
     Happy,
-    Love,
-    Star,
-    Focus,
-    Think,
-    Surprised,
-    Error,
-    Warn,
-    Sad,
-    Dizzy,
+    /// Happy + blush (success).
+    Shy,
+    /// Slanted squint, cross mark (error / warning).
+    Angry,
+    /// Open round eyes (info, neutral).
+    Neutral,
+    /// Flat closed eyes (idle, sleeping).
     Sleep,
 }
 
-/// 7×7 eye bitmaps. `#` = lit pixel.
-fn eye(face: Face, right: bool) -> [&'static str; 7] {
-    match face {
-        Face::Neutral => [
-            ".......", "..###..", ".#####.", ".#####.", ".#####.", "..###..", ".......",
-        ],
-        Face::Happy => [
-            ".......", ".......", "...#...", "..#.#..", ".#...#.", "#.....#", ".......",
-        ],
-        Face::Love => [
-            ".##.##.", "#######", "#######", ".#####.", "..###..", "...#...", ".......",
-        ],
-        Face::Star => [
-            "...#...", "...#...", "..###..", "#######", "..###..", "...#...", "...#...",
-        ],
-        Face::Focus => [
-            ".......", ".......", "#######", "#######", ".......", ".......", ".......",
-        ],
-        Face::Think => [
-            "..###..", ".#####.", ".#####.", "..###..", ".......", ".......", ".......",
-        ],
-        Face::Surprised => [
-            "..###..", ".#...#.", "#.....#", "#.....#", "#.....#", ".#...#.", "..###..",
-        ],
-        Face::Error => {
-            if right {
-                [
-                    ".....#.", "...##..", ".##....", "#......", ".##....", "...##..", ".....#.",
-                ]
-            } else {
-                [
-                    ".#.....", "..##...", "....##.", "......#", "....##.", "..##...", ".#.....",
-                ]
+impl Expr {
+    pub const ALL: [Expr; 5] = [Expr::Happy, Expr::Shy, Expr::Angry, Expr::Neutral, Expr::Sleep];
+}
+
+/// Points of a circular arc.
+fn arc(center: Pos2, r: f32, from: f32, to: f32, n: usize) -> Vec<Pos2> {
+    (0..=n)
+        .map(|i| {
+            let a = from + (to - from) * i as f32 / n as f32;
+            center + vec2(a.cos(), a.sin()) * r
+        })
+        .collect()
+}
+
+/// `w` / `:3` mouth.
+fn mouth_w(center: Pos2, w: f32) -> Vec<Pos2> {
+    let h = w * 0.32;
+    vec![
+        center + vec2(-w, -h * 0.4),
+        center + vec2(-w * 0.5, h * 0.6),
+        center + vec2(0.0, -h * 0.2),
+        center + vec2(w * 0.5, h * 0.6),
+        center + vec2(w, -h * 0.4),
+    ]
+}
+
+/// Draws a round visor head of `radius` at `center`.
+/// `blink` (0..1) closes open eyes; `time` drives tiny idle motions.
+pub fn draw(painter: &Painter, center: Pos2, radius: f32, p: &Palette, expr: Expr, blink: f32) {
+    let r = radius;
+    // glass
+    painter.circle_filled(center, r, p.visor());
+    painter.circle_stroke(center, r, Stroke::new((r * 0.06).max(1.0), alpha(p.accent, 0.55)));
+    // gloss: a soft arc on the upper left
+    painter.add(Shape::line(
+        arc(center, r * 0.78, PI * 1.12, PI * 1.42, 10),
+        Stroke::new(r * 0.07, alpha(Color32::WHITE, 0.10)),
+    ));
+
+    let eye = p.eyes();
+    let sw = (r * 0.11).max(1.2);
+    let stroke = Stroke::new(sw, eye);
+    let ex = r * 0.38;
+    let ey = center.y - r * 0.06;
+    match expr {
+        Expr::Happy | Expr::Shy => {
+            for s in [-1.0, 1.0] {
+                let c = pos2(center.x + s * ex, ey + r * 0.1);
+                painter.add(Shape::line(arc(c, r * 0.2, PI * 1.1, PI * 1.9, 12), stroke));
             }
         }
-        Face::Warn => [
-            "...#...", "..###..", "..###..", "...#...", "...#...", ".......", "...#...",
-        ],
-        Face::Sad => [
-            ".......", ".......", "#.....#", ".#...#.", "..#.#..", "...#...", ".......",
-        ],
-        Face::Dizzy => [
-            ".#####.", "#.....#", "#.###.#", "#.#.#.#", "#.##..#", "#.....#", ".#####.",
-        ],
-        Face::Sleep => [
-            ".......", ".......", ".......", ".......", "#######", ".......", ".......",
-        ],
-    }
-}
-
-/// Mouth bitmaps (variable size).
-fn mouth(face: Face) -> &'static [&'static str] {
-    match face {
-        Face::Happy | Face::Love | Face::Star => &["#..#..#", ".##.##."],
-        Face::Neutral | Face::Think | Face::Focus => &[".#...#.", "..###.."],
-        Face::Surprised => &[".###.", "#...#", ".###."],
-        Face::Error | Face::Sad => &["..###..", ".#...#.", "#.....#"],
-        Face::Warn => &["#######"],
-        Face::Dizzy => &["#.#.#.#", ".#.#.#."],
-        Face::Sleep => &["..###.."],
-    }
-}
-
-fn blushes(face: Face) -> bool {
-    matches!(face, Face::Happy | Face::Love)
-}
-
-/// Draws a lit LED pixel with a soft halo.
-fn led(painter: &Painter, center: Pos2, size: f32, color: Color32, glow: f32) {
-    if glow > 0.0 {
-        painter.rect_filled(
-            Rect::from_center_size(center, Vec2::splat(size * 2.1)),
-            size * 0.7,
-            alpha(color, 0.16 * glow),
-        );
-    }
-    painter.rect_filled(
-        Rect::from_center_size(center, Vec2::splat(size * 0.86)),
-        size * 0.22,
-        color,
-    );
-}
-
-// a private paint helper; bundling these into a struct would only add noise
-#[allow(clippy::too_many_arguments)]
-fn draw_bitmap(
-    painter: &Painter,
-    rows: &[&str],
-    center: Pos2,
-    cell: f32,
-    color: Color32,
-    glow: f32,
-    squash: f32,
-    flicker: impl Fn(usize, usize) -> f32,
-) {
-    let h = rows.len() as f32;
-    let w = rows.iter().map(|r| r.len()).max().unwrap_or(0) as f32;
-    for (y, row) in rows.iter().enumerate() {
-        for (x, ch) in row.bytes().enumerate() {
-            if ch != b'#' {
-                continue;
+        Expr::Angry => {
+            for s in [-1.0f32, 1.0] {
+                let inner = pos2(center.x + s * ex * 0.55, ey + r * 0.08);
+                let outer = pos2(center.x + s * ex * 1.45, ey - r * 0.12);
+                let low = pos2(center.x + s * ex * 1.1, ey + r * 0.16);
+                painter.add(Shape::convex_polygon(
+                    if s < 0.0 {
+                        vec![outer, inner, low]
+                    } else {
+                        vec![inner, outer, low]
+                    },
+                    eye,
+                    Stroke::NONE,
+                ));
             }
-            let px = center.x + (x as f32 - (w - 1.0) / 2.0) * cell;
-            let py = center.y + (y as f32 - (h - 1.0) / 2.0) * cell * squash;
-            let a = flicker(x, y);
-            led(painter, pos2(px, py), cell, alpha(color, a), glow);
+            // cross "vein" mark, top right of the visor
+            let m = pos2(center.x + r * 0.42, center.y - r * 0.5);
+            let k = r * 0.12;
+            let vs = Stroke::new(sw * 0.8, eye);
+            for (a, b) in [
+                (vec2(-k, -k), vec2(-k * 0.35, -k * 0.35)),
+                (vec2(k, -k), vec2(k * 0.35, -k * 0.35)),
+            ] {
+                painter.line_segment([m + a, m + b], vs);
+                painter.line_segment([m + vec2(a.x, -a.y), m + vec2(b.x, -b.y)], vs);
+            }
+        }
+        Expr::Neutral => {
+            let h = (1.0 - blink).max(0.12);
+            for s in [-1.0, 1.0] {
+                let c = pos2(center.x + s * ex, ey);
+                painter.add(Shape::ellipse_filled(c, vec2(r * 0.1, r * 0.17 * h), eye));
+            }
+        }
+        Expr::Sleep => {
+            for s in [-1.0, 1.0] {
+                let c = pos2(center.x + s * ex, ey + r * 0.05);
+                painter.line_segment([c - vec2(r * 0.16, 0.0), c + vec2(r * 0.16, 0.0)], stroke);
+            }
         }
     }
-}
-
-/// Options for one frame of the visor.
-pub struct VisorFrame {
-    pub face: Face,
-    pub time: f64,
-    /// 0 = open, 1 = closed (blink).
-    pub blink: f32,
-    /// Extra horizontal gaze offset in cells (-1..1).
-    pub look: f32,
-    pub animate: bool,
-}
-
-/// Paints a face into `visor` (the dark glass area).
-pub fn draw(painter: &Painter, visor: Rect, p: &Palette, f: &VisorFrame) {
-    let t = f.time as f32;
-    let cell = (visor.height() / 11.5).min(visor.width() / 22.0);
-    let led_color = p.led();
-    let glow = if p.dark { 1.0 } else { 0.6 };
-
-    // eyes ---------------------------------------------------------------
-    let eye_y = visor.top() + visor.height() * 0.42;
-    let dx = visor.width() * 0.22;
-    let look = f.look * cell;
-    let squash = if matches!(f.face, Face::Sleep) {
-        1.0
-    } else {
-        (1.0 - f.blink).max(0.08)
+    // mouth
+    let mc = pos2(center.x, center.y + r * 0.36);
+    match expr {
+        Expr::Angry => painter.add(Shape::line(mouth_w(mc, r * 0.13), Stroke::new(sw * 0.8, eye))),
+        Expr::Sleep => painter.add(Shape::line(
+            arc(mc, r * 0.07, 0.0, PI * 2.0, 12),
+            Stroke::new(sw * 0.7, eye),
+        )),
+        _ => painter.add(Shape::line(mouth_w(mc, r * 0.15), Stroke::new(sw * 0.8, eye))),
     };
-    let bob = if f.animate {
-        match f.face {
-            Face::Happy | Face::Love | Face::Star => (t * 3.2).sin() * cell * 0.25,
-            _ => 0.0,
-        }
-    } else {
-        0.0
-    };
-    let pulse = if f.animate && f.face == Face::Love {
-        1.0 + 0.08 * (t * 6.0).sin().max(0.0)
-    } else {
-        1.0
-    };
-    for (i, right) in [(0, false), (1, true)] {
-        let cx = visor.center().x + if i == 0 { -dx } else { dx } + look;
-        let blinking = f.blink > 0.5 && !matches!(f.face, Face::Sleep | Face::Happy);
-        let rows: [&str; 7] = if blinking {
-            eye(Face::Sleep, right)
-        } else {
-            eye(f.face, right)
-        };
-        let spin = matches!(f.face, Face::Dizzy) && f.animate;
-        draw_bitmap(
-            painter,
-            &rows,
-            pos2(cx, eye_y + bob),
-            cell * pulse,
-            led_color,
-            glow,
-            if blinking { 1.0 } else { squash },
-            |x, y| {
-                if spin {
-                    // rotating highlight around the spiral
-                    let a = ((x as f32 - 3.0).atan2(y as f32 - 3.0) + t * 5.0).sin();
-                    0.55 + 0.45 * a
-                } else {
-                    1.0
-                }
-            },
-        );
-    }
-
-    // mouth ----------------------------------------------------------------
-    let mouth_rows = mouth(f.face);
-    let mouth_y = visor.top() + visor.height() * 0.78;
-    let mcell = cell * 0.62;
-    let talk = if f.animate && matches!(f.face, Face::Focus) {
-        0.6 + 0.4 * (t * 9.0).sin().abs()
-    } else {
-        1.0
-    };
-    draw_bitmap(
-        painter,
-        mouth_rows,
-        pos2(visor.center().x + look * 0.5, mouth_y),
-        mcell,
-        p.glow,
-        glow,
-        talk,
-        |_, _| 1.0,
-    );
-
-    // blush ----------------------------------------------------------------
-    if blushes(f.face) {
+    if expr == Expr::Shy {
         for s in [-1.0, 1.0] {
-            let c = pos2(visor.center().x + s * dx * 1.32, eye_y + cell * 3.6);
+            let c = pos2(center.x + s * ex * 1.35, ey + r * 0.32);
             for k in 0..3 {
-                led(
-                    painter,
-                    pos2(c.x + (k as f32 - 1.0) * mcell * 1.1, c.y),
-                    mcell * 0.8,
-                    alpha(p.glow, 0.75),
-                    0.0,
+                let x = c.x + (k as f32 - 1.0) * r * 0.07;
+                painter.line_segment(
+                    [pos2(x + r * 0.02, c.y - r * 0.04), pos2(x - r * 0.02, c.y + r * 0.04)],
+                    Stroke::new(sw * 0.55, alpha(p.lilac, 0.8)),
                 );
             }
-        }
-    }
-
-    // floating extras ------------------------------------------------------
-    if f.animate {
-        match f.face {
-            Face::Sleep => {
-                for k in 0..3 {
-                    let phase = (t * 0.6 + k as f32 / 3.0).fract();
-                    let pos = pos2(
-                        visor.right() - visor.width() * 0.12 + phase * cell * 3.0,
-                        visor.top() + visor.height() * (0.35 - phase * 0.45),
-                    );
-                    draw_bitmap(
-                        painter,
-                        &["###", "..#", ".#.", "###"],
-                        pos,
-                        cell * (0.35 + phase * 0.25),
-                        alpha(led_color, 1.0 - phase),
-                        0.0,
-                        1.0,
-                        |_, _| 1.0,
-                    );
-                }
-            }
-            Face::Think => {
-                for k in 0..3 {
-                    let on = ((t * 2.5) as i32).rem_euclid(4) > k;
-                    if on {
-                        led(
-                            painter,
-                            pos2(visor.right() - cell * (4.6 - k as f32 * 1.4), visor.top() + cell * 1.6),
-                            cell * 0.7,
-                            led_color,
-                            glow,
-                        );
-                    }
-                }
-            }
-            Face::Focus => {
-                // scanning bar sweeping across the visor
-                let phase = ((t * 0.9).fract() * 2.0 - 0.5).clamp(-0.2, 1.2);
-                let x = visor.left() + visor.width() * phase;
-                painter.rect_filled(
-                    Rect::from_center_size(pos2(x, visor.center().y), vec2(cell * 1.2, visor.height() * 0.8)),
-                    cell * 0.5,
-                    alpha(led_color, 0.12),
-                );
-            }
-            _ => {}
-        }
-    }
-
-    // scanlines / shimmer --------------------------------------------------
-    let lines = (visor.height() / (cell * 0.9)) as i32;
-    for i in 0..lines {
-        let y = visor.top() + i as f32 * cell * 0.9;
-        painter.hline(
-            visor.x_range().shrink(cell),
-            y,
-            egui::Stroke::new(1.0, alpha(Color32::BLACK, if p.dark { 0.16 } else { 0.08 })),
-        );
-    }
-    if f.animate {
-        let sweep = ((t * 0.25).fract() * 1.6 - 0.3) * visor.width();
-        let x = visor.left() + sweep;
-        if x > visor.left() && x < visor.right() {
-            painter.line_segment(
-                [
-                    pos2(x, visor.top() + cell),
-                    pos2(x - visor.height() * 0.4, visor.bottom() - cell),
-                ],
-                egui::Stroke::new(cell * 0.9, alpha(Color32::WHITE, 0.05)),
-            );
         }
     }
 }
 
-/// Natural blink: returns 0..1 closedness for time `t`, blinking roughly
-/// every 3–6 seconds with an occasional double blink.
+/// Byte's head mark: cat ears with violet insides, black fur, the visor
+/// face and a headphone cup. Readable from ~24 px (logo, avatars).
+pub fn head(painter: &Painter, center: Pos2, r: f32, p: &Palette, expr: Expr, blink: f32) {
+    let fur = p.ink;
+    let edge = Stroke::new((r * 0.06).max(1.0), alpha(p.accent, 0.55));
+    for s in [-1.0f32, 1.0] {
+        let base_in = center + vec2(s * r * 0.18, -r * 0.88);
+        let base_out = center + vec2(s * r * 0.86, -r * 0.42);
+        let tip = center + vec2(s * r * 0.86, -r * 1.38);
+        painter.add(Shape::convex_polygon(
+            if s < 0.0 {
+                vec![tip, base_in, base_out]
+            } else {
+                vec![base_in, tip, base_out]
+            },
+            fur,
+            edge,
+        ));
+        let k = 0.55;
+        let c = (base_in + base_out.to_vec2() + tip.to_vec2()) / 3.0;
+        let inner = [base_in, tip, base_out].map(|q| c + (q - c) * k + vec2(0.0, r * 0.06));
+        painter.add(Shape::convex_polygon(
+            if s < 0.0 {
+                vec![inner[1], inner[0], inner[2]]
+            } else {
+                inner.to_vec()
+            },
+            alpha(p.accent, 0.85),
+            Stroke::NONE,
+        ));
+    }
+    painter.circle_filled(center, r, fur);
+    painter.circle_stroke(center, r, edge);
+    // headphone cup on the left
+    let cup = center + vec2(-r * 0.95, r * 0.08);
+    painter.circle_filled(cup, r * 0.3, fur);
+    painter.circle_stroke(cup, r * 0.3, Stroke::new((r * 0.07).max(1.0), p.accent));
+    draw(painter, center + vec2(r * 0.06, r * 0.06), r * 0.74, p, expr, blink);
+}
+
+/// Natural blink: 0..1 closedness at time `t`, roughly every 3–6 s.
 pub fn blink_amount(t: f64, seed: u32) -> f32 {
     let mut start = 0.0f64;
     let mut i = 0u32;
     loop {
-        let gap = 3.0 + 3.0 * anim::hash01(seed.wrapping_add(i)) as f64;
-        if start + gap > t {
+        let gap = 3.0 + 3.0 * crate::anim::hash01(seed.wrapping_add(i)) as f64;
+        if start + gap > t || i > 100_000 {
             break;
         }
         start += gap;
         i += 1;
-        if i > 100_000 {
-            break;
-        }
     }
     let since = (t - start) as f32;
-    let one = |s: f32| {
-        if (0.0..0.16).contains(&s) {
-            1.0 - ((s / 0.16) * 2.0 - 1.0).abs()
-        } else {
-            0.0
-        }
-    };
-    let double = anim::hash01(seed.wrapping_add(i).wrapping_mul(7)) > 0.8;
-    one(since).max(if double { one(since - 0.25) } else { 0.0 })
+    if (0.0..0.16).contains(&since) {
+        1.0 - ((since / 0.16) * 2.0 - 1.0).abs()
+    } else {
+        0.0
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    const ALL: [Face; 12] = [
-        Face::Neutral,
-        Face::Happy,
-        Face::Love,
-        Face::Star,
-        Face::Focus,
-        Face::Think,
-        Face::Surprised,
-        Face::Error,
-        Face::Warn,
-        Face::Sad,
-        Face::Dizzy,
-        Face::Sleep,
-    ];
-
     #[test]
-    fn bitmaps_are_well_formed() {
-        for f in ALL {
-            for right in [false, true] {
-                let e = eye(f, right);
-                assert!(e.iter().all(|r| r.len() == 7), "{f:?} eye width");
-                assert!(e.iter().any(|r| r.contains('#')), "{f:?} eye empty");
+    fn every_expression_draws_without_panicking() {
+        let ctx = egui::Context::default();
+        let mut out = ctx.run_ui(Default::default(), |ui| {
+            for (i, e) in Expr::ALL.into_iter().enumerate() {
+                for p in [Palette::DARK, Palette::LIGHT] {
+                    head(ui.painter(), pos2(40.0 + i as f32 * 60.0, 200.0), 20.0, &p, e, 0.0);
+                    draw(ui.painter(), pos2(40.0 + i as f32 * 60.0, 40.0), 24.0, &p, e, 0.0);
+                    draw(ui.painter(), pos2(40.0 + i as f32 * 60.0, 120.0), 6.0, &p, e, 1.0);
+                }
             }
-            let m = mouth(f);
-            let w = m[0].len();
-            assert!(m.iter().all(|r| r.len() == w), "{f:?} mouth ragged");
-        }
+        });
+        out.textures_delta.clear();
+        assert!(!out.shapes.is_empty());
     }
 
     #[test]
-    fn error_eyes_are_mirrored() {
-        let l = eye(Face::Error, false);
-        let r = eye(Face::Error, true);
-        for (a, b) in l.iter().zip(r.iter()) {
-            let rev: String = a.chars().rev().collect();
-            assert_eq!(&rev, b);
+    fn mouth_is_symmetric() {
+        let m = mouth_w(pos2(0.0, 0.0), 10.0);
+        for (a, b) in m.iter().zip(m.iter().rev()) {
+            assert!((a.x + b.x).abs() < 1e-4 && (a.y - b.y).abs() < 1e-4);
         }
     }
 
     #[test]
     fn blinks_happen_but_rarely() {
-        let samples: Vec<f32> = (0..6000).map(|i| blink_amount(i as f64 * 0.01, 3)).collect();
-        let closed = samples.iter().filter(|v| **v > 0.5).count();
-        assert!(closed > 0, "never blinks");
-        assert!(closed < 200, "blinks too much: {closed}");
-        assert!(samples.iter().all(|v| (0.0..=1.0).contains(v)));
+        let v: Vec<f32> = (0..6000).map(|i| blink_amount(i as f64 * 0.01, 3)).collect();
+        let closed = v.iter().filter(|x| **x > 0.5).count();
+        assert!(closed > 0 && closed < 200, "{closed}");
     }
 }

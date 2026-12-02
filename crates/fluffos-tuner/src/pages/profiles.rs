@@ -20,10 +20,9 @@ pub fn show(app: &mut TunerApp, ui: &mut Ui, now: f64) {
                 .collect();
             let done = supported.iter().filter(|id| app.is_applied(id)).count();
             let todo = supported.len() - done;
+            // every preset stays in the violet family
             let color = match profile {
-                ProfileId::Gaming => p.glow,
-                ProfileId::Privacy => p.success,
-                ProfileId::Maximum => p.warning,
+                ProfileId::Gaming | ProfileId::Laptop => p.lilac,
                 ProfileId::Debloat => p.danger,
                 _ => p.accent_hi,
             };
@@ -31,20 +30,15 @@ pub fn show(app: &mut TunerApp, ui: &mut Ui, now: f64) {
                 ui.set_min_height(196.0);
                 ui.horizontal(|ui| {
                     let (r, _) = ui.allocate_exact_size(Vec2::splat(46.0), Sense::hover());
-                    let t = ui.input(|i| i.time) as f32;
-                    let pulse = if app.settings.animations {
-                        0.5 + 0.5 * (t * 1.7 + i as f32).sin()
-                    } else {
-                        0.5
-                    };
-                    crate::background::glow(ui.painter(), r.center(), 40.0, alpha(color, 0.10 + 0.08 * pulse));
                     ui.painter().rect(
                         r,
-                        14.0,
-                        alpha(color, 0.14),
-                        egui::Stroke::new(1.0, alpha(color, 0.4)),
+                        12.0,
+                        p.surface2,
+                        egui::Stroke::new(1.0, p.border),
                         egui::StrokeKind::Inside,
                     );
+                    ui.painter()
+                        .circle_filled(r.right_top() + vec2(-7.0, 7.0), 2.0, alpha(color, 0.9));
                     icons::paint(ui, profile.icon(), r.shrink(12.0), color);
                     ui.vertical(|ui| {
                         ui.label(
@@ -77,7 +71,7 @@ pub fn show(app: &mut TunerApp, ui: &mut Ui, now: f64) {
                 } else {
                     done as f32 / supported.len() as f32
                 };
-                widgets::led_bar(ui.painter(), bar, frac, false, &p, now);
+                widgets::strap_bar(ui.painter(), bar, frac, false, &p, now);
                 ui.add_space(4.0);
                 ui.label(
                     egui::RichText::new(format!(

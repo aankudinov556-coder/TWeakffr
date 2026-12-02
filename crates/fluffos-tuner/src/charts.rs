@@ -1,8 +1,8 @@
-//! Live charts: smooth scrolling area graph with gradient fill, and the
-//! LED-segmented score ring.
+//! Charts: a smooth scrolling area graph and the "headphone" score ring.
 
-use crate::theme::{Palette, alpha, lerp_color};
-use egui::{Color32, Mesh, Painter, Pos2, Rect, Shape, Stroke, pos2};
+use crate::background::emblem;
+use crate::theme::{Palette, alpha};
+use egui::{Color32, Mesh, Painter, Pos2, Rect, Shape, Stroke, pos2, vec2};
 use std::f32::consts::{PI, TAU};
 
 /// Area chart of `values` (0..=1). `scroll` (0..1) shifts the graph left by
@@ -23,9 +23,8 @@ pub fn area(painter: &Painter, rect: Rect, values: &[f32], capacity: usize, scro
         })
         .collect();
     let clip = painter.with_clip_rect(rect.intersect(painter.clip_rect()));
-    // gradient fill: one quad per segment, opaque at the line → clear at the bottom
     let mut mesh = Mesh::default();
-    let top = alpha(color, 0.32);
+    let top = alpha(color, 0.20);
     let bottom = alpha(color, 0.0);
     for w in pts.windows(2) {
         let base = mesh.vertices.len() as u32;
@@ -37,67 +36,49 @@ pub fn area(painter: &Painter, rect: Rect, values: &[f32], capacity: usize, scro
         mesh.add_triangle(base, base + 2, base + 3);
     }
     clip.add(Shape::mesh(mesh));
-    clip.add(Shape::line(pts.clone(), Stroke::new(4.0, alpha(color, 0.18))));
-    clip.add(Shape::line(pts.clone(), Stroke::new(1.8, color)));
+    clip.add(Shape::line(pts.clone(), Stroke::new(1.6, color)));
     if let Some(last) = pts.last() {
-        clip.circle_filled(*last, 5.0, alpha(color, 0.25));
-        clip.circle_filled(*last, 2.6, color);
+        clip.circle_filled(*last, 2.8, color);
     }
 }
 
-/// Dotted baseline grid behind charts.
+/// Faint horizontal guide lines behind charts.
 pub fn grid(painter: &Painter, rect: Rect, p: &Palette) {
     for i in 1..4 {
         let y = rect.top() + rect.height() * i as f32 / 4.0;
-        let mut x = rect.left();
-        while x < rect.right() {
-            painter.rect_filled(
-                Rect::from_center_size(pos2(x, y), egui::vec2(1.6, 1.6)),
-                0.0,
-                alpha(p.text_faint, 0.35),
-            );
-            x += 8.0;
-        }
+        painter.hline(rect.x_range(), y, Stroke::new(1.0, alpha(p.border, 0.6)));
     }
 }
 
-/// Ring made of LED segments; `frac` of them are lit with an accent→glow
-/// gradient. A bright "head" segment pulses at the end of the lit arc.
-pub fn led_ring(painter: &Painter, center: Pos2, radius: f32, frac: f32, p: &Palette, time: f64) {
-    let segments = 48;
-    let lit = (frac.clamp(0.0, 1.0) * segments as f32).round() as usize;
-    let start = -PI / 2.0;
-    let gap = 0.035;
-    for i in 0..segments {
-        let a0 = start + TAU * i as f32 / segments as f32 + gap;
-        let a1 = start + TAU * (i + 1) as f32 / segments as f32 - gap;
-        let on = i < lit;
-        let c = if on {
-            lerp_color(p.accent, p.glow, i as f32 / segments.max(1) as f32)
-        } else {
-            alpha(p.text_faint, 0.22)
-        };
-        let width = if on { 9.0 } else { 7.0 };
-        let pts: Vec<Pos2> = (0..=4)
-            .map(|k| {
-                let a = a0 + (a1 - a0) * k as f32 / 4.0;
-                center + egui::vec2(a.cos(), a.sin()) * radius
+/// Score ring styled after Byte's headphone cup: a soft cushion ring, the
+/// violet progress arc with round ends and the triangle emblem inside.
+pub fn headphone_ring(painter: &Painter, center: Pos2, radius: f32, frac: f32, p: &Palette) {
+    let w = radius * 0.2;
+    painter.circle_stroke(center, radius, Stroke::new(w, p.surface2));
+    painter.circle_stroke(center, radius + w * 0.5, Stroke::new(1.0, p.border));
+    painter.circle_stroke(center, radius - w * 0.5, Stroke::new(1.0, p.border));
+    let frac = frac.clamp(0.0, 1.0);
+    if frac > 0.002 {
+        let n = (96.0 * frac).ceil().max(2.0) as usize;
+        let start = -PI / 2.0;
+        let pts: Vec<Pos2> = (0..=n)
+            .map(|i| {
+                let a = start + TAU * frac * i as f32 / n as f32;
+                center + vec2(a.cos(), a.sin()) * radius
             })
             .collect();
-        if on {
-            painter.add(Shape::line(pts.clone(), Stroke::new(width + 6.0, alpha(c, 0.12))));
-        }
-        painter.add(Shape::line(pts, Stroke::new(width, c)));
-        if on && i + 1 == lit {
-            let a = (a0 + a1) / 2.0;
-            let pulse = 0.5 + 0.5 * (time * 3.0).sin() as f32;
-            painter.circle_filled(
-                center + egui::vec2(a.cos(), a.sin()) * radius,
-                6.0 + 2.0 * pulse,
-                alpha(p.glow, 0.25),
-            );
+        let ends = [pts[0], *pts.last().expect("n >= 2")];
+        painter.add(Shape::line(pts, Stroke::new(w * 0.62, p.accent)));
+        for e in ends {
+            painter.circle_filled(e, w * 0.31, p.accent);
         }
     }
+    emblem(
+        painter,
+        center - vec2(0.0, radius * 0.02),
+        radius * 0.62,
+        Stroke::new(radius * 0.035, alpha(p.accent, 0.14)),
+    );
 }
 
 /// Formats bytes per second.
