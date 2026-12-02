@@ -109,6 +109,7 @@ fn run(args: Vec<String>) -> Result<(), String> {
         }
     }
     let paths = AppPaths::detect();
+    let paths = if demo { paths.demo() } else { paths };
     let backups = BackupStore::load(paths.backups()).map_err(|e| e.to_string())?;
     let engine = Engine::new(platform_system(demo), backups);
     let mut ctx = Ctx { engine, lang, paths };

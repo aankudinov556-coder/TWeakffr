@@ -94,6 +94,15 @@ impl AppPaths {
         Self { dir: dir.into() }
     }
 
+    /// Data of a `--demo` session. Its backups and journal live in a `demo`
+    /// subfolder, so a simulated session can never leave backups behind
+    /// that a real session would then "revert" onto the real registry.
+    pub fn demo(&self) -> Self {
+        Self {
+            dir: self.dir.join("demo"),
+        }
+    }
+
     pub fn settings(&self) -> PathBuf {
         self.dir.join("settings.json")
     }
@@ -148,6 +157,15 @@ impl ExportedConfig {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn demo_data_is_kept_apart_from_real_data() {
+        let real = AppPaths::at("/data/FluffOS Tuner");
+        let demo = real.demo();
+        assert_ne!(demo.backups(), real.backups());
+        assert_ne!(demo.journal(), real.journal());
+        assert!(demo.backups().starts_with(&real.dir), "still inside the app folder");
+    }
 
     #[test]
     fn settings_roundtrip_and_defaults() {

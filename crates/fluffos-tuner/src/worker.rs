@@ -101,8 +101,10 @@ impl Worker {
         }
     }
 
-    /// Background thread worker.
+    /// Background thread worker. A `--demo` session keeps its backups and
+    /// journal apart from the real ones (see [`AppPaths::demo`]).
     pub fn spawn(ctx: egui::Context, demo: bool, paths: AppPaths) -> Self {
+        let paths = if demo { paths.demo() } else { paths };
         let (ctx_tx, ctx_rx) = channel::<Cmd>();
         let (ev_tx, ev_rx) = channel::<Event>();
         std::thread::Builder::new()

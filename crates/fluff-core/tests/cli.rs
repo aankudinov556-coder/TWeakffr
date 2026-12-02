@@ -50,7 +50,9 @@ fn apply_writes_backup_and_refuses_dangerous() {
     );
     assert!(ok, "{out}");
     assert!(out.contains("2 applied, 0 failed"));
-    let backups = std::fs::read_to_string(dir.path().join("backups.json")).unwrap();
+    // a demo session never writes next to the real backups
+    assert!(!dir.path().join("backups.json").exists());
+    let backups = std::fs::read_to_string(dir.path().join("demo").join("backups.json")).unwrap();
     assert!(backups.contains("performance.menu_show_delay"));
     assert!(backups.contains("MenuShowDelay"));
 
@@ -73,6 +75,10 @@ fn profiles_and_dry_run() {
     assert!(ok);
     assert!(out.contains("→ gaming.game_mode"));
     assert!(!dir.path().join("backups.json").exists(), "dry run must not write");
+    assert!(
+        !dir.path().join("demo").join("backups.json").exists(),
+        "dry run must not write"
+    );
 }
 
 #[test]
